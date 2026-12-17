@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   turbopack: {
-    root: path.resolve(__dirname, "../../"),
+    root: __dirname,
   },
   eslint: {
     ignoreDuringBuilds: true,

@@ -92,6 +92,7 @@ export interface ProProfile {
 
 export interface NativeProduct {
   id: string;
+  slug: string;
   code: string;
   name: string;
   tagline: string;
@@ -1637,6 +1638,7 @@ export const SERVICES: ServiceItem[] = [
 export const NATIVE_PRODUCTS: NativeProduct[] = [
   {
     id: "nat-m2",
+    slug: "native-m2-smart-ro",
     code: "NATIVE / M2-RO",
     name: "Native Water Purifier",
     tagline: "Zero scheduled servicing for 2 years. Live TDS & filter telemetry.",
@@ -1646,6 +1648,7 @@ export const NATIVE_PRODUCTS: NativeProduct[] = [
   },
   {
     id: "nat-lock",
+    slug: "home-security-locks-and-doorbells",
     code: "NATIVE / LOCK-PRO",
     name: "Native Smart Lock",
     tagline: "3D facial + fingerprint + NFC unlock with same-day carpenter mortise fit.",
@@ -1668,12 +1671,43 @@ export function getProById(id: string): ProProfile | undefined {
   return PROS.find((p) => p.id === id);
 }
 
+function scoreFieldMatch(text: string, q: string, wordWeight: number, subWeight: number): number {
+  const lower = text.toLowerCase();
+  if (lower === q) return wordWeight * 2;
+  const words = lower.split(/[^a-z0-9]+/).filter(Boolean);
+  if (words.some((w) => w === q)) return wordWeight;
+  if (words.some((w) => w.startsWith(q))) return Math.round(wordWeight * 0.75);
+  if (lower.includes(q)) return subWeight;
+  return 0;
+}
+
+/** Filters and ranks services by query relevance (exact/word title matches before incidental substrings). */
+export function rankServicesByQuery(services: ServiceItem[], rawQuery: string): ServiceItem[] {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return services;
+  return services
+    .map((service) => {
+      const titleScore = scoreFieldMatch(service.title, q, 100, 32);
+      const categoryScore = scoreFieldMatch(service.categoryName, q, 35, 14);
+      const subtitleScore = scoreFieldMatch(service.subtitle, q, 18, 6);
+      const score = titleScore + categoryScore + subtitleScore;
+      return { service, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return Number(Boolean(b.service.bestseller)) - Number(Boolean(a.service.bestseller));
+    })
+    .map((entry) => entry.service);
+}
+
 export function getCategoryImage(categorySlug: string): string {
   switch (categorySlug) {
     case "womens-salon":
-    case "womens-spa":
     case "salon":
       return "/images/cat-salon.webp";
+    case "womens-spa":
+      return "/images/srv-salon-massage.webp";
     case "mens-salon":
       return "/images/cat-mens-salon.webp";
     case "cleaning-pest":

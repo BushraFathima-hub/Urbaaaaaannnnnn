@@ -92,7 +92,7 @@ export function CartDrawer() {
         </div>
 
         {/* Scrollable Content + Inline Slot Picker */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 space-y-3 [-webkit-overflow-scrolling:touch]">
+        <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 space-y-3 [-webkit-overflow-scrolling:touch]">
           {editingSlot && (
             <div className="p-4 rounded-xl border border-[#e6e2da] bg-[#faf8f4]">
               <SchedulePicker compact />

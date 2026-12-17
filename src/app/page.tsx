@@ -3,35 +3,27 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ShieldCheck,
-  Clock,
-  Plus,
-  Minus,
   ThumbsUp,
   Check,
-  PhoneCall,
   Star,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   Pencil,
 } from "lucide-react";
 import {
   CATEGORIES,
-  NATIVE_PRODUCTS,
   PROS,
   SERVICES,
-  ServiceItem,
   getCategoryCampaign,
   getCategoryImage,
-  getServiceCampaign,
-  getServiceImage,
 } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
-import { SchedulePicker } from "@/components/schedule-picker";
+import { NativeHardwareSection } from "@/components/native-hardware-section";
+import { HomepageScheduleSection } from "@/components/homepage-schedule-section";
+import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { cn, formatINR } from "@/lib/utils";
 
 const HERO_PRODUCTS = [
@@ -231,13 +223,6 @@ const FAQS = [
   },
 ];
 
-const ESTIMATOR_IDS = [
-  "srv-ac-foam",
-  "srv-full-home-clean",
-  "srv-salon-clinical",
-  "srv-water-tank",
-];
-
 const SERVICE_DIRECTORY = CATEGORIES.map((category) => ({
   category,
   campaign: getCategoryCampaign(category.slug),
@@ -245,17 +230,9 @@ const SERVICE_DIRECTORY = CATEGORIES.map((category) => ({
 })).filter((group) => group.services.length > 0);
 
 export default function HomePage() {
-  const router = useRouter();
   const {
-    setBookingModalService,
     setCartDrawerOpen,
-    selectedDay,
-    selectedSlot,
     quickAddService,
-    getServiceQuantity,
-    adjustServiceQuantity,
-    addToCart,
-    showToast,
   } = useBooking();
 
   // Hero Minimalist Product Spotlight State
@@ -265,90 +242,6 @@ export default function HomePage() {
     () => SERVICES.find((s) => s.id === activeHeroSpec.id) ?? SERVICES[0],
     [activeHeroSpec.id]
   );
-
-  // Price & Schedule Calculator State
-  const [estServiceId, setEstServiceId] = useState(ESTIMATOR_IDS[0]);
-  const estService = useMemo(
-    () => SERVICES.find((s) => s.id === estServiceId) ?? SERVICES[0],
-    [estServiceId]
-  );
-  const [estVariantId, setEstVariantId] = useState(estService.variants[0]?.id ?? "");
-  const [estAddonIds, setEstAddonIds] = useState<string[]>([]);
-
-  const handleSelectEstService = (id: string) => {
-    setEstServiceId(id);
-    const next = SERVICES.find((s) => s.id === id) ?? SERVICES[0];
-    setEstVariantId(next.variants[0]?.id ?? "");
-    setEstAddonIds([]);
-  };
-
-  const estVariant =
-    estService.variants.find((v) => v.id === estVariantId) ?? estService.variants[0];
-  const estAddons = estService.addons.filter((a) => estAddonIds.includes(a.id));
-  const estTotal =
-    estService.price +
-    (estVariant?.priceDelta ?? 0) +
-    estAddons.reduce((sum, a) => sum + a.price, 0);
-  const estDuration = estService.durationMins + (estVariant?.durationDeltaMins ?? 0);
-
-  const handleAddBundle = (bundle: (typeof VALUE_BUNDLES)[number]) => {
-    bundle.serviceIds.forEach((sid) => {
-      const srv = SERVICES.find((x) => x.id === sid);
-      if (srv) {
-        const firstVar = srv.variants[0];
-        addToCart({
-          serviceId: srv.id,
-          slug: srv.slug,
-          title: srv.title,
-          code: srv.code,
-          variantId: firstVar.id,
-          variantLabel: firstVar.label,
-          addonIds: [],
-          addonLabels: [],
-          unitPrice: srv.price + firstVar.priceDelta,
-          durationMins: srv.durationMins,
-          quantity: 1,
-        });
-      }
-    });
-    showToast(`Added "${bundle.title}" (Saved ${formatINR(bundle.savings)})`);
-  };
-
-  const renderQtyButton = (srvId: string, onQuickAdd: () => void, onAdjust: (d: number) => void) => {
-    const qty = getServiceQuantity(srvId);
-    if (qty > 0) {
-      return (
-        <div className="inline-flex items-center rounded-lg bg-zinc-900 text-white">
-          <button
-            type="button"
-            onClick={() => onAdjust(-1)}
-            aria-label="Decrease quantity"
-            className="px-2.5 py-2 hover:bg-zinc-800 rounded-l-lg transition-colors"
-          >
-            <Minus className="w-3.5 h-3.5" strokeWidth={1.5} />
-          </button>
-          <span className="px-2.5 text-sm font-semibold tabular-nums">{qty}</span>
-          <button
-            type="button"
-            onClick={() => onAdjust(1)}
-            aria-label="Increase quantity"
-            className="px-2.5 py-2 hover:bg-zinc-800 rounded-r-lg transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
-          </button>
-        </div>
-      );
-    }
-    return (
-      <button
-        type="button"
-        onClick={onQuickAdd}
-        className="dock-spring px-4 py-2 rounded-lg bg-zinc-900 hover:bg-blue-600 hover:-translate-y-0.5 text-white text-xs sm:text-sm font-semibold"
-      >
-        + Add
-      </button>
-    );
-  };
 
   return (
     <div className="bg-[#faf8f4] text-zinc-900 pb-8">
@@ -502,144 +395,10 @@ export default function HomePage() {
       {/* ================================================================= */}
       <ServiceDirectory />
       <NativeHardwareSection />
-      {/* Keep scheduling directly before the customer reviews. */}
-      <section
-        id="schedule-calculator"
-        className="scroll-mt-20 bg-white py-8 sm:py-12"
-      >
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-9 sm:mb-12 max-w-2xl">
-            <h2 className="font-sans text-3xl sm:text-5xl font-semibold tracking-tight text-zinc-950">
-              Schedule for any date or time
-            </h2>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-zinc-600">
-              Pick a service, then choose the date and arrival time that suit you.
-            </p>
-          </div>
-
-          <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.75fr)] lg:gap-6">
-            <div className="rounded-[28px] border border-zinc-200/80 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(0,0,0,0.3)] sm:p-8 lg:p-9">
-              <div className="space-y-8 sm:space-y-10">
-                <div>
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950 text-sm font-semibold text-white">1</span>
-                    <div>
-                      <h3 className="text-base font-semibold text-zinc-950">Choose a service</h3>
-                      <p className="mt-0.5 text-xs text-zinc-500">Select what you need help with</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {ESTIMATOR_IDS.map((id) => {
-                      const service = SERVICES.find((item) => item.id === id);
-                      if (!service) return null;
-                      const selected = estServiceId === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => handleSelectEstService(id)}
-                          className={cn(
-                            "group flex min-h-[82px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all duration-200",
-                            selected
-                              ? "border-blue-500 bg-blue-50/70 ring-4 ring-blue-500/10"
-                              : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50"
-                          )}
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-zinc-900">{service.title}</span>
-                            <span className="mt-1 block text-xs text-zinc-500">From {formatINR(service.price)}</span>
-                          </span>
-                          <span className={cn(
-                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors",
-                            selected ? "border-blue-600 bg-blue-600 text-white" : "border-zinc-300 bg-white text-transparent group-hover:border-zinc-400"
-                          )}>
-                            <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="border-t border-zinc-100 pt-7 sm:pt-8">
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950 text-sm font-semibold text-white">2</span>
-                    <div>
-                      <h3 className="text-base font-semibold text-zinc-950">Choose a date &amp; time</h3>
-                      <p className="mt-0.5 text-xs text-zinc-500">Same day, later this week, or a date that works for you</p>
-                    </div>
-                  </div>
-                  <SchedulePicker compact />
-                </div>
-              </div>
-            </div>
-
-            <aside className="flex h-full flex-col justify-between overflow-hidden rounded-[28px] bg-[#1d1d1f] p-6 text-white shadow-[0_24px_60px_-32px_rgba(0,0,0,0.45)] sm:p-8 lg:sticky lg:top-24">
-              <div className="mb-8 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-zinc-400">Booking summary</p>
-                  <h3 className="mt-2 font-sans text-xl font-semibold tracking-tight">Your visit</h3>
-                </div>
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-blue-300">
-                  <CalendarDays className="h-5 w-5" strokeWidth={1.7} />
-                </span>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:p-5">
-                <p className="text-xs text-zinc-400">Selected service</p>
-                <p className="mt-1.5 text-base font-semibold text-white">{estService.title}</p>
-                <div className="mt-5 space-y-4 border-t border-white/10 pt-4 text-sm">
-                  <div className="flex items-start gap-3">
-                    <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" />
-                    <div><p className="text-xs text-zinc-400">Date</p><p className="mt-0.5 font-medium text-white">{selectedDay}</p></div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" />
-                    <div><p className="text-xs text-zinc-400">Arrival time</p><p className="mt-0.5 font-medium text-white">{selectedSlot}</p></div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="my-6 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs text-zinc-400">Estimated total</p>
-                  <p className="mt-1 text-xs text-zinc-500">About {estDuration} min</p>
-                </div>
-                <span className="text-3xl font-semibold tracking-tight tabular-nums text-white">
-                  {formatINR(estTotal)}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  addToCart({
-                    serviceId: estService.id,
-                    slug: estService.slug,
-                    title: estService.title,
-                    code: estService.code,
-                    variantId: estVariant.id,
-                    variantLabel: estVariant.label,
-                    addonIds: estAddons.map((addon) => addon.id),
-                    addonLabels: estAddons.map((addon) => addon.label),
-                    unitPrice: estTotal,
-                    durationMins: estDuration,
-                    quantity: 1,
-                  });
-                  router.push("/checkout");
-                }}
-                className="group w-full rounded-xl bg-blue-500 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300/40"
-              >
-                Continue to checkout <ArrowRight className="ml-1 inline h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
-            </aside>
-          </div>
-        </div>
-      </section>
+      <HomepageScheduleSection />
       <CustomerReviewsSection />
       <VerifiedExpertsSection />
-      <FaqSection />
+      <FaqAccordionSection faqs={FAQS} />
 
     </div>
   );
@@ -904,98 +663,4 @@ function VerifiedExpertsSection() {
   );
 }
 
-function FaqSection() {
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  return (
-    <section id="faq-stage" className="scroll-mt-20 border-t border-[#e8dfd5] bg-[#faf8f5] py-8 sm:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-          <div>
-            <h2 className="font-sans text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">A few helpful answers</h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-600">The details that make booking a home service feel simple.</p>
-          </div>
-          <Link href="/services" className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 transition hover:border-zinc-950 hover:text-zinc-950">
-            Explore services <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(250px,0.72fr)_minmax(0,1.28fr)] lg:gap-12">
-          <div className="rounded-2xl border border-[#e8dfd5] bg-white p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">Home services in Bangalore</p>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600">Book salon and spa, cleaning, appliance repair, electricians, plumbers, carpenters, painting and more. Trained professionals come to your home at a time you choose, with secure payment and support when you need it.</p>
-            <div className="mt-5 flex items-center gap-3 border-t border-zinc-100 pt-4 text-xs text-zinc-600"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Verified professionals · Clear pricing</div>
-          </div>
-
-        <div className="divide-y divide-zinc-200 rounded-2xl border border-[#e8dfd5] bg-white px-4 sm:px-6">
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaqIdx === idx;
-            return (
-              <div key={item.q}>
-                <button
-                  type="button"
-                  id={`faq-question-${idx}`}
-                  aria-expanded={isOpen}
-                  aria-controls={`faq-answer-${idx}`}
-                  onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                  className="flex min-h-[64px] w-full items-center justify-between gap-5 py-4 text-left"
-                >
-                  <span className="text-sm font-semibold leading-relaxed text-zinc-900 sm:text-base">{item.q}</span>
-                  <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 text-zinc-600 transition-all duration-200", isOpen && "rotate-45 border-zinc-950 bg-zinc-950 text-white")}>
-                    <Plus className="h-4 w-4" />
-                  </span>
-                </button>
-                <div id={`faq-answer-${idx}`} role="region" aria-labelledby={`faq-question-${idx}`} className={cn("grid transition-[grid-template-rows,opacity] duration-300", isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
-                  <div className="overflow-hidden">
-                    <p className="max-w-xl pb-4 pr-10 text-sm leading-relaxed text-zinc-600">{item.a}</p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      </div>
-    </section>
-  );
-}
-
-function NativeHardwareSection() {
-  return (
-    <section id="hardware-stage" className="scroll-mt-20 bg-white py-8 sm:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-9 max-w-2xl sm:mb-12">
-          <h2 className="font-sans text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Native hardware &amp; helpline</h2>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-600">Thoughtfully designed hardware, installed by trained professionals.</p>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          {NATIVE_PRODUCTS.map((product) => (
-            <article key={product.id} className="flex flex-col justify-between gap-5 rounded-[24px] border border-[#D8D4C9] bg-white p-5 sm:p-6">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500">{product.code}</p>
-                <h3 className="mt-2 font-sans text-2xl font-semibold tracking-tight text-zinc-950">{product.name}</h3>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-zinc-600">{product.tagline}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {product.specs.map((spec) => <span key={spec} className="rounded-full bg-[#f5f5f7] px-3 py-1.5 text-xs text-zinc-600">{spec}</span>)}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 pt-5">
-                <div><span className="text-xl font-semibold tabular-nums text-zinc-950">{formatINR(product.price)}</span><span className="ml-2 text-xs font-medium text-emerald-700">{product.warrantyYears}-year warranty</span></div>
-                <Link href="/services/native-m2-smart-ro" className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-700 transition hover:text-blue-600">View product <ArrowRight className="h-4 w-4" /></Link>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-5 rounded-[24px] border border-[#D8D4C9] bg-white p-5 sm:p-7">
-          <div className="flex items-center gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-zinc-950 text-white"><PhoneCall className="h-5 w-5" /></span>
-            <div><h3 className="text-sm font-semibold text-zinc-950 sm:text-base">Need a hand with your booking?</h3><p className="mt-1 text-xs text-zinc-600 sm:text-sm">Daily, 7 AM–10 PM · Toll-free 1800-123-4567</p></div>
-          </div>
-          <Link href="/bookings" className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700">Manage bookings <ArrowRight className="h-4 w-4" /></Link>
-        </div>
-      </div>
-    </section>
-  );
-}

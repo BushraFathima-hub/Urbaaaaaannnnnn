@@ -90,7 +90,7 @@ const BookingContext = createContext<BookingContextValue | null>(null);
 
 const STORAGE_KEY = "uc-minimal-booking-v1";
 
-function getTodayISO(): string {
+export function getTodayISO(): string {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
@@ -99,6 +99,7 @@ function getTodayISO(): string {
 }
 
 export function formatFriendlyDate(iso: string): string {
+  if (!iso) return "Today";
   const today = getTodayISO();
   if (iso === today) return "Today";
   const dt = new Date(`${iso}T00:00:00`);
@@ -118,7 +119,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [ucPlus, setUcPlus] = useState(false);
   const [promoCode, setPromoCode] = useState("");
-  const [selectedDateISO, setSelectedDateISOState] = useState<string>(() => getTodayISO());
+  const [selectedDateISO, setSelectedDateISOState] = useState<string>("");
   const [selectedDay, setSelectedDay] = useState("Today");
   const [selectedSlot, setSelectedSlot] = useState("4:30 PM");
 
@@ -223,6 +224,8 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
+    const todayISO = getTodayISO();
+    let restoredDate = false;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -233,18 +236,19 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         if (typeof parsed.customLocation === "string") setCustomLocation(parsed.customLocation);
         if (typeof parsed.ucPlus === "boolean") setUcPlus(parsed.ucPlus);
         if (typeof parsed.promoCode === "string") setPromoCode(parsed.promoCode);
-        if (typeof parsed.selectedDateISO === "string") {
-          const todayISO = getTodayISO();
-          const validISO = parsed.selectedDateISO >= todayISO ? parsed.selectedDateISO : todayISO;
-          setSelectedDateISOState(validISO);
-          setSelectedDay(formatFriendlyDate(validISO));
-        } else if (typeof parsed.selectedDay === "string") {
-          setSelectedDay(parsed.selectedDay);
+        if (typeof parsed.selectedDateISO === "string" && parsed.selectedDateISO >= todayISO) {
+          setSelectedDateISOState(parsed.selectedDateISO);
+          setSelectedDay(formatFriendlyDate(parsed.selectedDateISO));
+          restoredDate = true;
         }
         if (typeof parsed.selectedSlot === "string") setSelectedSlot(parsed.selectedSlot);
       }
     } catch {
       // ignore storage errors
+    }
+    if (!restoredDate) {
+      setSelectedDateISOState(todayISO);
+      setSelectedDay("Today");
     }
     setHydrated(true);
   }, []);

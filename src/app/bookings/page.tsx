@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -11,7 +11,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { SERVICES } from "@/data/catalog";
-import { useBooking } from "@/context/booking-context";
+import { getTodayISO, useBooking } from "@/context/booking-context";
 import { SchedulePicker } from "@/components/schedule-picker";
 import { formatINR } from "@/lib/utils";
 
@@ -21,20 +21,19 @@ const RESCHEDULE_OPTIONS = [
   { day: "Tomorrow", time: "3:00 PM" },
 ];
 
-function getTodayISO(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-
 export default function BookingsPage() {
   const { orders, addOrder, rescheduleOrder, currentCity, showToast } = useBooking();
   const [rescheduleOpenId, setRescheduleOpenId] = useState<string | null>(null);
   const [warrantyClaimedIds, setWarrantyClaimedIds] = useState<Record<string, boolean>>({});
 
   // Local calendar/time draft when rescheduling via Calendar
-  const [draftISO, setDraftISO] = useState<string>(() => getTodayISO());
+  const [draftISO, setDraftISO] = useState<string>("");
   const [draftDay, setDraftDay] = useState<string>("Today");
   const [draftTime, setDraftTime] = useState<string>("4:30 PM");
+
+  useEffect(() => {
+    setDraftISO(getTodayISO());
+  }, []);
 
   const loadSampleBooking = () => {
     const sample = SERVICES[0];
