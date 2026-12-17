@@ -1,0 +1,18 @@
+{
+  "name": "Urban Company — Doorstep Home Services",
+  "short_name": "Urban Company",
+  "description": "Trained professionals for salon care, deep cleaning, AC repair, plumbing, and smart home installations on any date and time.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf8f4",
+  "theme_color": "#faf8f4",
+  "icons": [
+    {
+      "src": "/icon-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
