@@ -53,6 +53,40 @@ export function SmoothScrollProvider() {
     }
   }, [cartDrawerOpen, commandOpen, bookingModalService]);
 
+  // Reset scroll position to top on route navigation (or smooth-scroll to hash target)
+  useEffect(() => {
+    const hash = window.location.hash;
+    const lenis = lenisRef.current;
+
+    if (hash && hash.length > 1) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      const raf = requestAnimationFrame(() => {
+        const target = document.getElementById(targetId);
+        if (target && lenis) {
+          lenis.start();
+          lenis.resize();
+          lenis.scrollTo(target, { offset: -72, force: true });
+        } else if (target) {
+          target.scrollIntoView({ behavior: "auto" });
+        }
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+
+    if (lenis) {
+      lenis.start();
+      lenis.scrollTo(0, { immediate: true, force: true });
+      requestAnimationFrame(() => {
+        lenis.resize();
+      });
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+
+    if (progressRef.current) {
+      progressRef.current.style.transform = "scaleX(0)";
+    }
+  }, [pathname]);
+
   // Smooth scroll-triggered reveal for below-the-fold sections across all routes
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -93,10 +127,6 @@ export function SmoothScrollProvider() {
     );
 
     pending.forEach((el) => observer.observe(el));
-
-    if (progressRef.current) {
-      progressRef.current.style.transform = "scaleX(0)";
-    }
 
     return () => observer.disconnect();
   }, [pathname]);

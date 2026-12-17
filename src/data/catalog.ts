@@ -1671,6 +1671,21 @@ export function getProById(id: string): ProProfile | undefined {
   return PROS.find((p) => p.id === id);
 }
 
+const PRO_PORTRAITS: Record<string, string> = {
+  "pro-rajesh":
+    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
+  "pro-ananya":
+    "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
+  "pro-vikram":
+    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
+  "pro-imran":
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
+};
+
+export function getProPortrait(proId: string): string {
+  return PRO_PORTRAITS[proId] ?? PRO_PORTRAITS["pro-rajesh"];
+}
+
 function scoreFieldMatch(text: string, q: string, wordWeight: number, subWeight: number): number {
   const lower = text.toLowerCase();
   if (lower === q) return wordWeight * 2;

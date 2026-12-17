@@ -3,17 +3,17 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  CheckCircle2,
-  Clock,
-  MapPin,
-  ShieldCheck,
-  RefreshCw,
   ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  MapPin,
+  RefreshCw,
+  ShieldCheck,
 } from "lucide-react";
 import { SERVICES } from "@/data/catalog";
 import { getTodayISO, useBooking } from "@/context/booking-context";
 import { SchedulePicker } from "@/components/schedule-picker";
-import { formatINR } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 
 const RESCHEDULE_OPTIONS = [
   { day: "Today", time: "6:00 PM" },
@@ -22,11 +22,13 @@ const RESCHEDULE_OPTIONS = [
 ];
 
 export default function BookingsPage() {
-  const { orders, addOrder, rescheduleOrder, currentCity, showToast } = useBooking();
+  const { orders, addOrder, clearOrders, rescheduleOrder, currentCity, showToast } =
+    useBooking();
   const [rescheduleOpenId, setRescheduleOpenId] = useState<string | null>(null);
-  const [warrantyClaimedIds, setWarrantyClaimedIds] = useState<Record<string, boolean>>({});
+  const [warrantyClaimedIds, setWarrantyClaimedIds] = useState<
+    Record<string, boolean>
+  >({});
 
-  // Local calendar/time draft when rescheduling via Calendar
   const [draftISO, setDraftISO] = useState<string>("");
   const [draftDay, setDraftDay] = useState<string>("Today");
   const [draftTime, setDraftTime] = useState<string>("4:30 PM");
@@ -37,6 +39,8 @@ export default function BookingsPage() {
 
   const loadSampleBooking = () => {
     const sample = SERVICES[0];
+    const safetyFee = 49;
+    const sampleTotal = Math.round((sample.price + safetyFee) * 1.18);
     addOrder({
       orderId: `UC-ORD-${Math.floor(10000 + Math.random() * 89999)}`,
       otp: "4829",
@@ -47,7 +51,7 @@ export default function BookingsPage() {
       slotDay: "Today",
       slotTime: "4:30 PM",
       paymentMethod: "UPI Instant",
-      totalPaid: 646,
+      totalPaid: sampleTotal,
       items: [
         {
           uid: `${sample.id}__demo`,
@@ -71,128 +75,149 @@ export default function BookingsPage() {
   };
 
   return (
-    <div className="bg-[#faf8f4] min-h-screen py-8 sm:py-10 pb-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+    <div className="min-h-screen bg-[#faf8f4] py-8 sm:py-12 pb-16">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider">
-              MY BOOKINGS &amp; WARRANTY
-            </div>
-            <h1 className="font-serif text-3xl sm:text-4xl text-zinc-950 mt-1">
-              Active &amp; Past Home Visits
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+              My bookings &amp; warranty
+            </p>
+            <h1 className="mt-1.5 font-sans text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
+              Active &amp; past home visits
             </h1>
           </div>
-          <Link
-            href="/services"
-            className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-          >
-            Book New Service <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {orders.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearOrders();
+                  showToast("Booking history cleared");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6e2da] bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-950"
+              >
+                Clear history
+              </button>
+            )}
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
+            >
+              Book New Service <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
         {orders.length === 0 ? (
-          <div className="bg-white border border-[#e6e2da] rounded-xl p-10 text-center space-y-4">
-            <div className="space-y-1">
-              <h2 className="font-serif text-xl text-zinc-950">
+          <div className="rounded-[24px] border border-[#e6e2da] bg-white p-8 sm:p-12 text-center space-y-5">
+            <div className="space-y-2">
+              <h2 className="font-sans text-xl font-semibold text-zinc-950">
                 No active bookings yet
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-500 max-w-md mx-auto">
-                When you confirm a service in Checkout, your live pro tracker, start-job OTP, reschedule calendar, and 30-day warranty claim appear here.
+              <p className="mx-auto max-w-md text-sm leading-relaxed text-zinc-500">
+                When you confirm a service in Checkout, your start-job OTP, reschedule calendar, and 30-day warranty claim appear here.
               </p>
             </div>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={loadSampleBooking}
-                className="px-4 py-2 rounded-lg border border-[#e6e2da] hover:border-zinc-900 bg-white text-xs font-semibold text-zinc-900"
+                className="rounded-xl border border-[#dcd6ca] bg-[#faf8f4] px-4 py-2.5 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-950"
               >
                 Load Sample Active Booking
               </button>
               <Link
                 href="/services"
-                className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-blue-600 text-white text-xs font-semibold transition-colors"
+                className="rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
               >
                 Browse Services
               </Link>
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {orders.map((order) => {
               const claimed = Boolean(warrantyClaimedIds[order.orderId]);
               const isRescheduling = rescheduleOpenId === order.orderId;
               return (
-                <div
+                <article
                   key={order.orderId}
-                  className="bg-white border border-[#e6e2da] rounded-xl overflow-hidden"
+                  className="overflow-hidden rounded-[24px] border border-[#e6e2da] bg-white"
                 >
-                  <div className="px-5 py-4 border-b border-[#e6e2da] bg-zinc-900 text-white flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 px-6 py-4 text-white">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
                       <div>
-                        <div className="font-mono text-xs font-semibold">{order.orderId}</div>
-                        <div className="font-mono text-[11px] text-zinc-400">
+                        <div className="text-sm font-semibold">{order.orderId}</div>
+                        <div className="text-xs text-zinc-400">
                           Booked {order.createdAt} · {order.paymentMethod}
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-mono text-[10px] text-zinc-400">START-JOB OTP</div>
-                      <div className="font-mono text-base font-bold tracking-widest text-emerald-400">
+                      <div className="text-[10px] uppercase tracking-wider text-zinc-400">
+                        Start-job OTP
+                      </div>
+                      <div className="font-mono text-lg font-bold tracking-widest text-emerald-400">
                         {order.otp}
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-5 space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="flex items-start gap-2 text-zinc-600">
-                        <Clock className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                  <div className="p-6 space-y-5">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="flex items-start gap-3 rounded-2xl border border-[#ece7de] bg-[#faf8f4] p-3.5">
+                        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
                         <div>
-                          <div className="font-semibold text-zinc-950">
+                          <div className="text-sm font-semibold text-zinc-950">
                             {order.slotDay}, {order.slotTime}
                           </div>
-                          <div className="text-[11px] text-zinc-500">Confirmed arrival window</div>
+                          <div className="text-xs text-zinc-500">
+                            Confirmed arrival window
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-start gap-2 text-zinc-600">
-                        <MapPin className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-3 rounded-2xl border border-[#ece7de] bg-[#faf8f4] p-3.5">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
                         <div>
-                          <div className="font-semibold text-zinc-950">{order.city}</div>
-                          <div className="text-[11px] text-zinc-500">{order.address}</div>
+                          <div className="text-sm font-semibold text-zinc-950">
+                            {order.city}
+                          </div>
+                          <div className="text-xs text-zinc-500">
+                            {order.address}
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="border-t border-[#f0ece3] pt-3 space-y-2">
+                    <div className="space-y-2 border-t border-[#ece7de] pt-4">
                       {order.items.map((item) => (
                         <div
                           key={item.uid}
-                          className="flex items-center justify-between text-xs"
+                          className="flex items-center justify-between gap-4 text-sm"
                         >
                           <div>
                             <span className="font-semibold text-zinc-950">
                               {item.quantity}× {item.title}
                             </span>
-                            <span className="text-zinc-500 ml-1.5">
+                            <span className="ml-1.5 text-xs text-zinc-500">
                               ({item.variantLabel})
                             </span>
                           </div>
-                          <span className="font-mono font-semibold tabular-nums">
+                          <span className="font-semibold tabular-nums text-zinc-950">
                             {formatINR(item.unitPrice * item.quantity)}
                           </span>
                         </div>
                       ))}
-                      <div className="flex justify-between text-xs font-semibold pt-2 border-t border-[#f0ece3]">
+                      <div className="flex justify-between border-t border-[#ece7de] pt-3 text-sm font-semibold text-zinc-950">
                         <span>Total Paid (incl. GST)</span>
-                        <span className="font-mono tabular-nums">
+                        <span className="tabular-nums">
                           {formatINR(order.totalPaid)}
                         </span>
                       </div>
                     </div>
 
-                    {/* Interactive Actions */}
-                    <div className="pt-2 flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -205,9 +230,9 @@ export default function BookingsPage() {
                             setRescheduleOpenId(order.orderId);
                           }
                         }}
-                        className="px-3.5 py-2 rounded-lg border border-[#e6e2da] hover:border-zinc-900 text-xs font-semibold inline-flex items-center gap-1.5"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#dcd6ca] bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-950"
                       >
-                        <RefreshCw className="w-3.5 h-3.5" />
+                        <RefreshCw className="h-3.5 w-3.5" />
                         {isRescheduling ? "Close Reschedule" : "Reschedule Slot"}
                       </button>
 
@@ -218,24 +243,29 @@ export default function BookingsPage() {
                             ...prev,
                             [order.orderId]: true,
                           }));
-                          showToast(`Free warranty re-visit queued for ${order.orderId}`);
+                          showToast(
+                            `Free warranty re-visit queued for ${order.orderId}`
+                          );
                         }}
                         disabled={claimed}
-                        className={`px-3.5 py-2 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 ${
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors",
                           claimed
                             ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-[#e6e2da] hover:border-zinc-900 text-zinc-700"
-                        }`}
+                            : "border-[#dcd6ca] bg-white text-zinc-800 hover:border-zinc-950"
+                        )}
                       >
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                        {claimed ? "Warranty Re-visit Queued ✓" : "Claim 30-Day Re-visit"}
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                        {claimed
+                          ? "Warranty Re-visit Queued ✓"
+                          : "Claim 30-Day Re-visit"}
                       </button>
                     </div>
 
                     {isRescheduling && (
-                      <div className="p-4 rounded-xl bg-[#faf8f4] border border-[#e6e2da] space-y-4">
+                      <div className="space-y-4 rounded-2xl border border-[#e6e2da] bg-[#faf8f4] p-4 sm:p-5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[11px] font-mono text-zinc-500 mr-1">
+                          <span className="mr-1 text-xs font-medium text-zinc-500">
                             Quick slots:
                           </span>
                           {RESCHEDULE_OPTIONS.map((opt) => (
@@ -243,17 +273,21 @@ export default function BookingsPage() {
                               key={`${opt.day}-${opt.time}`}
                               type="button"
                               onClick={() => {
-                                rescheduleOrder(order.orderId, opt.day, opt.time);
+                                rescheduleOrder(
+                                  order.orderId,
+                                  opt.day,
+                                  opt.time
+                                );
                                 setRescheduleOpenId(null);
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-white border border-[#e6e2da] hover:border-blue-600 hover:text-blue-600 text-xs font-mono font-medium"
+                              className="rounded-full border border-[#dcd6ca] bg-white px-3 py-1 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-950"
                             >
                               {opt.day}, {opt.time}
                             </button>
                           ))}
                         </div>
 
-                        <div className="pt-3 border-t border-[#e6e2da] space-y-3">
+                        <div className="space-y-3 border-t border-[#e6e2da] pt-3">
                           <SchedulePicker
                             compact
                             controlledDateISO={draftISO}
@@ -268,10 +302,14 @@ export default function BookingsPage() {
                             <button
                               type="button"
                               onClick={() => {
-                                rescheduleOrder(order.orderId, draftDay, draftTime);
+                                rescheduleOrder(
+                                  order.orderId,
+                                  draftDay,
+                                  draftTime
+                                );
                                 setRescheduleOpenId(null);
                               }}
-                              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors"
+                              className="rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
                             >
                               Confirm New Slot ({draftDay}, {draftTime})
                             </button>
@@ -280,7 +318,7 @@ export default function BookingsPage() {
                       </div>
                     )}
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>

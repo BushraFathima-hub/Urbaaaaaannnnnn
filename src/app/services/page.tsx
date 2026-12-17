@@ -35,7 +35,7 @@ function ServicesBrowserInner() {
   const [activeCategory, setActiveCategory] = useState(initialCat);
   const [query, setQuery] = useState("");
   const [quickFilter, setQuickFilter] = useState<
-    "none" | "new" | "under500" | "bestseller" | "express"
+    "none" | "new" | "under500" | "bestseller" | "express" | "under60m"
   >(initialFilter);
   const [sortBy, setSortBy] = useState<"recommended" | "price-asc" | "rating">("recommended");
   const [viewMode, setViewMode] = useState<"sections" | "grid">("sections");
@@ -72,7 +72,9 @@ function ServicesBrowserInner() {
               ? s.price <= 500
               : quickFilter === "bestseller"
                 ? Boolean(s.bestseller)
-                : s.etaLabel.includes("min");
+                : quickFilter === "under60m"
+                  ? s.durationMins <= 60
+                  : s.etaLabel.includes("min");
       return catOk && chipOk;
     });
 
@@ -329,6 +331,7 @@ function ServicesBrowserInner() {
             {[
               { id: "new", label: `New Services (${newServicesCount})`, badge: true },
               { id: "under500", label: "Under ₹500" },
+              { id: "under60m", label: "Under 60 min" },
               { id: "bestseller", label: "Most Popular" },
               { id: "express", label: "Quick Arrival" },
             ].map((chip) => {

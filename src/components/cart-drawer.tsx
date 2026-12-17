@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   X,
@@ -36,6 +36,17 @@ export function CartDrawer() {
   } = useBooking();
 
   const [editingSlot, setEditingSlot] = useState(false);
+
+  useEffect(() => {
+    if (!cartDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setCartDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cartDrawerOpen, setCartDrawerOpen]);
 
   if (!cartDrawerOpen) return null;
 
@@ -149,15 +160,14 @@ export function CartDrawer() {
             cart.map((item) => (
               <div
                 key={item.uid}
-                className="border border-[#e6e2da] rounded-xl p-3.5 space-y-2.5 bg-white"
+                className="border border-[#e6e2da] rounded-2xl p-4 space-y-3 bg-[#faf8f4]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-mono text-[10px] text-zinc-400">{item.code}</div>
-                    <div className="text-sm font-semibold text-zinc-950 mt-0.5">
+                    <div className="text-sm font-semibold text-zinc-950">
                       {item.title}
                     </div>
-                    <div className="text-xs text-zinc-500">{item.variantLabel}</div>
+                    <div className="text-xs text-zinc-500 mt-0.5">{item.variantLabel}</div>
                     {item.addonLabels.length > 0 && (
                       <div className="text-xs text-blue-600 mt-1">
                         + {item.addonLabels.join(", ")}
@@ -179,29 +189,29 @@ export function CartDrawer() {
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#f0ece3]">
-                  <div className="inline-flex items-center border border-[#e6e2da] rounded-lg">
+                <div className="flex items-center justify-between pt-2.5 border-t border-[#e6e2da]">
+                  <div className="inline-flex items-center border border-[#dcd6ca] bg-white rounded-xl">
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.uid, -1)}
                       aria-label="Decrease quantity"
-                      className="px-2.5 py-1 text-zinc-600 hover:bg-[#faf8f4] rounded-l-lg"
+                      className="px-2.5 py-1.5 text-zinc-600 hover:text-zinc-950 rounded-l-xl"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="px-2.5 text-xs font-mono tabular-nums">
+                    <span className="px-2.5 text-xs font-semibold tabular-nums">
                       {item.quantity}
                     </span>
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.uid, 1)}
                       aria-label="Increase quantity"
-                      className="px-2.5 py-1 text-zinc-600 hover:bg-[#faf8f4] rounded-r-lg"
+                      className="px-2.5 py-1.5 text-zinc-600 hover:text-zinc-950 rounded-r-xl"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-zinc-950">
+                  <span className="text-sm font-semibold tabular-nums text-zinc-950">
                     {formatINR(item.unitPrice * item.quantity)}
                   </span>
                 </div>
@@ -304,7 +314,7 @@ export function CartDrawer() {
             <Link
               href="/checkout"
               onClick={() => setCartDrawerOpen(false)}
-              className="w-full py-2.5 rounded-lg bg-zinc-900 hover:bg-blue-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full py-3 rounded-xl bg-zinc-950 hover:bg-blue-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
             >
               Proceed to Checkout <ArrowRight className="w-3.5 h-3.5" />
             </Link>
