@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight, UserCheck, Wrench, X } from "lucide-react";
 import { CATEGORIES, PROS, SERVICES } from "@/data/catalog";
@@ -11,6 +11,15 @@ export function CommandPalette() {
   const router = useRouter();
   const { commandOpen, setCommandOpen, setBookingModalService } = useBooking();
   const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    try { setRecent(JSON.parse(localStorage.getItem("uc-recent-searches") || "[]").slice(0, 4)); } catch { setRecent([]); }
+  }, []);
+  const rememberSearch = (value: string) => {
+    const next = [value.trim(), ...recent.filter((item) => item.toLowerCase() !== value.trim().toLowerCase())].slice(0, 4);
+    setRecent(next);
+    try { localStorage.setItem("uc-recent-searches", JSON.stringify(next)); } catch {}
+  };
 
   const q = query.trim().toLowerCase();
 
@@ -71,6 +80,11 @@ export function CommandPalette() {
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto divide-y divide-zinc-100">
+          {!q && <div className="flex flex-wrap gap-2 p-3">
+            <span className="w-full px-1 text-[10px] font-mono uppercase tracking-wider text-zinc-400">Popular services</span>
+            {[...SERVICES].sort((a,b) => Number(Boolean(b.bestseller))-Number(Boolean(a.bestseller)) || b.rating-a.rating).slice(0,4).map((s) => <button key={s.id} type="button" onClick={() => setQuery(s.title)} className="rounded-full border border-zinc-200 px-3 py-2 text-xs text-zinc-700 hover:border-zinc-500">{s.title}</button>)}
+            {recent.length > 0 && <><span className="w-full px-1 pt-1 text-[10px] font-mono uppercase tracking-wider text-zinc-400">Recent searches</span>{recent.map((item) => <button key={item} type="button" onClick={() => setQuery(item)} className="rounded-full bg-zinc-100 px-3 py-2 text-xs text-zinc-700">{item}</button>)}</>}
+          </div>}
           {/* Services */}
           <div className="p-2">
             <div className="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
@@ -87,6 +101,7 @@ export function CommandPalette() {
                   <button
                     type="button"
                     onClick={() => {
+                      rememberSearch(srv.title);
                       setCommandOpen(false);
                       router.push(`/services/${srv.slug}`);
                     }}
@@ -114,6 +129,7 @@ export function CommandPalette() {
                     <button
                       type="button"
                       onClick={() => {
+                        rememberSearch(srv.title);
                         setCommandOpen(false);
                         setBookingModalService(srv);
                       }}

@@ -20,7 +20,7 @@ export function FloatingCartBar() {
   } = useBooking();
 
   const totalMins = cart.reduce((acc, item) => acc + item.durationMins * item.quantity, 0);
-  const showCartBar = cartCount > 0 && pathname !== "/checkout";
+  const showCartBar = cartCount > 0 && pathname !== "/checkout" && !/^\/services\/[^/]+/.test(pathname);
 
   return (
     <>

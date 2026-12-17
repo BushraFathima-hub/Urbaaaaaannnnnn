@@ -908,18 +908,26 @@ function FaqSection() {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   return (
-    <section id="faq-stage" className="scroll-mt-20 border-t border-zinc-100 bg-white py-9 sm:py-12">
-      <div className="mx-auto grid max-w-7xl items-start gap-7 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-12 lg:px-8">
-        <div className="max-w-xl">
-          <h2 className="font-sans text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Answers before you book.</h2>
-          <h3 className="mt-5 text-base font-semibold tracking-tight text-zinc-950">Home services at your doorstep in Bangalore</h3>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-600">Urban Company brings trusted home services to your door in Bangalore: salon and spa at home, cleaning and pest control, appliance repair, electricians, plumbers, carpenters, painting and more — delivered by trained, background-verified professionals at a time you choose. Book online in minutes, pay securely and reach our support team whenever you need help.</p>
-          <Link href="/services" className="group mt-4 inline-flex items-center gap-2 text-sm font-semibold text-zinc-800 transition hover:text-blue-600">
-            Browse all services <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    <section id="faq-stage" className="scroll-mt-20 border-t border-[#e8dfd5] bg-[#faf8f5] py-8 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+          <div>
+            <h2 className="font-sans text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">A few helpful answers</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-600">The details that make booking a home service feel simple.</p>
+          </div>
+          <Link href="/services" className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 transition hover:border-zinc-950 hover:text-zinc-950">
+            Explore services <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
 
-        <div className="divide-y divide-zinc-100 rounded-[22px] border border-zinc-200 bg-white px-4 sm:px-6">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(250px,0.72fr)_minmax(0,1.28fr)] lg:gap-12">
+          <div className="rounded-2xl border border-[#e8dfd5] bg-white p-5 sm:p-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">Home services in Bangalore</p>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">Book salon and spa, cleaning, appliance repair, electricians, plumbers, carpenters, painting and more. Trained professionals come to your home at a time you choose, with secure payment and support when you need it.</p>
+            <div className="mt-5 flex items-center gap-3 border-t border-zinc-100 pt-4 text-xs text-zinc-600"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Verified professionals · Clear pricing</div>
+          </div>
+
+        <div className="divide-y divide-zinc-200 rounded-2xl border border-[#e8dfd5] bg-white px-4 sm:px-6">
           {FAQS.map((item, idx) => {
             const isOpen = openFaqIdx === idx;
             return (
@@ -930,7 +938,7 @@ function FaqSection() {
                   aria-expanded={isOpen}
                   aria-controls={`faq-answer-${idx}`}
                   onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-5 py-4 text-left"
+                  className="flex min-h-[64px] w-full items-center justify-between gap-5 py-4 text-left"
                 >
                   <span className="text-sm font-semibold leading-relaxed text-zinc-900 sm:text-base">{item.q}</span>
                   <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 text-zinc-600 transition-all duration-200", isOpen && "rotate-45 border-zinc-950 bg-zinc-950 text-white")}>
@@ -946,6 +954,7 @@ function FaqSection() {
             );
           })}
         </div>
+      </div>
       </div>
     </section>
   );
