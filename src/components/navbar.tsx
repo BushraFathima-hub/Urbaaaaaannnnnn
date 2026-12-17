@@ -14,7 +14,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { CATEGORIES, CITIES, SERVICES, getCategoryImage } from "@/data/catalog";
+import { CATEGORIES, CITIES, SERVICES, getCategoryImage, rankServicesByQuery } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import { cn, formatINR } from "@/lib/utils";
 
@@ -67,14 +67,9 @@ export function Navbar() {
   }, []);
 
   const headerMatches = useMemo(() => {
-    const q = headerQuery.trim().toLowerCase();
+    const q = headerQuery.trim();
     if (!q) return SERVICES.filter((s) => s.bestseller || s.isNew).slice(0, 5);
-    return SERVICES.filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        s.subtitle.toLowerCase().includes(q) ||
-        s.categoryName.toLowerCase().includes(q)
-    ).slice(0, 6);
+    return rankServicesByQuery(SERVICES, q).slice(0, 6);
   }, [headerQuery]);
 
   const fullLocationLabel =
@@ -333,7 +328,7 @@ export function Navbar() {
                       className="fixed inset-0 z-40"
                       onClick={() => setServicesOpen(false)}
                     />
-                    <div id="service-category-menu" className="absolute right-0 mt-2.5 w-[min(520px,calc(100vw_-_2rem))] max-h-[min(70dvh,36rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#e6e2da] bg-white shadow-lg z-50 p-4 space-y-3 animate-reel-in">
+                    <div id="service-category-menu" className="absolute right-0 mt-2.5 w-[min(580px,calc(100vw_-_2rem))] max-h-[min(70dvh,36rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#e6e2da] bg-white shadow-lg z-50 p-4 space-y-3 animate-reel-in">
                       <div className="flex items-center justify-between pb-2 border-b border-[#e6e2da]">
                         <span className="text-sm font-semibold text-zinc-950">
                           Service Categories
@@ -362,11 +357,11 @@ export function Navbar() {
                               sizes="40px"
                               className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#e6e2da] group-hover:scale-105 transition-transform"
                             />
-                            <div className="min-w-0">
-                              <div className="text-sm font-medium text-zinc-950 group-hover:text-blue-600 flex items-center gap-1.5 truncate">
-                                <span className="truncate">{cat.name}</span>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-sm font-medium text-zinc-950 group-hover:text-blue-600 flex items-start justify-between gap-1.5">
+                                <span className="leading-snug">{cat.name}</span>
                                 {cat.hasNew && (
-                                  <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-semibold leading-none shrink-0">
+                                  <span className="mt-0.5 px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-semibold leading-none shrink-0">
                                     NEW
                                   </span>
                                 )}

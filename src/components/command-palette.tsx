@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight, UserCheck, Wrench, X } from "lucide-react";
-import { CATEGORIES, PROS, SERVICES } from "@/data/catalog";
+import { CATEGORIES, PROS, SERVICES, rankServicesByQuery } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import { formatINR } from "@/lib/utils";
 
@@ -25,12 +25,7 @@ export function CommandPalette() {
 
   const matchedServices = useMemo(() => {
     if (!q) return SERVICES.slice(0, 5);
-    return SERVICES.filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        s.subtitle.toLowerCase().includes(q) ||
-        s.categoryName.toLowerCase().includes(q)
-    ).slice(0, 6);
+    return rankServicesByQuery(SERVICES, q).slice(0, 6);
   }, [q]);
 
   const matchedCategories = useMemo(() => {
@@ -79,7 +74,7 @@ export function CommandPalette() {
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto divide-y divide-zinc-100">
+        <div data-lenis-prevent className="max-h-[60vh] overflow-y-auto divide-y divide-zinc-100">
           {!q && <div className="flex flex-wrap gap-2 p-3">
             <span className="w-full px-1 text-[10px] font-mono uppercase tracking-wider text-zinc-400">Popular services</span>
             {[...SERVICES].sort((a,b) => Number(Boolean(b.bestseller))-Number(Boolean(a.bestseller)) || b.rating-a.rating).slice(0,4).map((s) => <button key={s.id} type="button" onClick={() => setQuery(s.title)} className="rounded-full border border-zinc-200 px-3 py-2 text-xs text-zinc-700 hover:border-zinc-500">{s.title}</button>)}

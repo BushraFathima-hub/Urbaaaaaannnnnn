@@ -103,7 +103,7 @@ export function ServiceBookingModal() {
         </div>
 
         {/* Scrollable Configurator */}
-        <div className="min-h-0 overscroll-contain p-5 overflow-y-auto space-y-5 [-webkit-overflow-scrolling:touch]">
+        <div data-lenis-prevent className="min-h-0 overscroll-contain p-5 overflow-y-auto space-y-5 [-webkit-overflow-scrolling:touch]">
           {/* Variant Selection */}
           <div>
             <div className="text-sm font-semibold text-zinc-900 mb-2">

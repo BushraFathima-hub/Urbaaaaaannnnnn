@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from "lucide-react";
-import { formatFriendlyDate, useBooking } from "@/context/booking-context";
+import { formatFriendlyDate, getTodayISO, useBooking } from "@/context/booking-context";
 import { cn } from "@/lib/utils";
 
 const QUICK_TIMES = [
@@ -25,12 +25,13 @@ function toLocalISO(dt: Date): string {
 }
 
 function parseISOYearMonth(iso: string): { year: number; month: number } {
-  const parts = iso.split("-").map(Number);
-  if (parts.length >= 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
-    return { year: parts[0], month: parts[1] - 1 };
+  if (iso) {
+    const parts = iso.split("-").map(Number);
+    if (parts.length >= 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+      return { year: parts[0], month: parts[1] - 1 };
+    }
   }
-  const now = new Date();
-  return { year: now.getFullYear(), month: now.getMonth() };
+  return { year: 2026, month: 0 };
 }
 
 function formatHourMinuteTo12(hour24: number, minute: number): string {
@@ -80,7 +81,7 @@ export function SchedulePicker({
     showToast,
   } = useBooking();
 
-  const todayISO = useMemo(() => toLocalISO(new Date()), []);
+  const [todayISO, setTodayISO] = useState<string>("");
   const activeDateISO = controlledDateISO ?? ctxDateISO;
   const activeDay = controlledDateISO ? formatFriendlyDate(controlledDateISO) : ctxDay;
   const activeSlot = controlledTime ?? ctxSlot;
@@ -91,9 +92,23 @@ export function SchedulePicker({
     parseISOYearMonth(activeDateISO)
   );
 
+  useEffect(() => {
+    const localToday = getTodayISO();
+    setTodayISO(localToday);
+    setViewMonth(parseISOYearMonth(activeDateISO || localToday));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const upcomingDays = useMemo(() => {
+    if (!todayISO) {
+      return [
+        { iso: "", top: "Today", bottom: "—" },
+        { iso: "", top: "Tmrw", bottom: "—" },
+        { iso: "", top: "Day 3", bottom: "—" },
+        { iso: "", top: "Day 4", bottom: "—" },
+      ];
+    }
     const list: { iso: string; top: string; bottom: string }[] = [];
-    const base = new Date();
+    const base = new Date(`${todayISO}T00:00:00`);
     for (let i = 0; i < 4; i++) {
       const dt = new Date(base);
       dt.setDate(base.getDate() + i);
@@ -108,9 +123,11 @@ export function SchedulePicker({
       list.push({ iso, top, bottom });
     }
     return list;
-  }, []);
+  }, [todayISO]);
 
-  const isCustomDateSelected = !upcomingDays.some((d) => d.iso === activeDateISO);
+  const isCustomDateSelected = Boolean(
+    todayISO && activeDateISO && !upcomingDays.some((d) => d.iso === activeDateISO)
+  );
 
   const applyDate = (iso: string, announce = false) => {
     const friendly = formatFriendlyDate(iso);
@@ -144,9 +161,8 @@ export function SchedulePicker({
   };
 
   const currentMonthStart = useMemo(() => {
-    const now = new Date();
-    return { year: now.getFullYear(), month: now.getMonth() };
-  }, []);
+    return parseISOYearMonth(todayISO);
+  }, [todayISO]);
 
   const canGoPrevMonth =
     viewMonth.year > currentMonthStart.year ||
@@ -217,13 +233,14 @@ export function SchedulePicker({
         </div>
 
         <div className={cn("grid gap-1.5", compact ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-2 sm:grid-cols-5")}>
-          {upcomingDays.map((d) => {
-            const active = activeDateISO === d.iso;
+          {upcomingDays.map((d, idx) => {
+            const active = d.iso ? activeDateISO === d.iso : idx === 0;
             return (
               <button
-                key={d.iso}
+                key={d.iso || `placeholder-${idx}`}
                 type="button"
-                onClick={() => applyDate(d.iso)}
+                disabled={!d.iso}
+                onClick={() => d.iso && applyDate(d.iso)}
                 className={cn(
                   "px-2 py-2 rounded-lg border text-center transition-colors text-xs",
                   active

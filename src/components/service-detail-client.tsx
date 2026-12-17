@@ -17,6 +17,7 @@ import {
 import { ProProfile, ServiceItem, SERVICES, getServiceImage } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import { SchedulePicker } from "@/components/schedule-picker";
+import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { cn, formatINR } from "@/lib/utils";
 
 export function ServiceDetailClient({
@@ -32,7 +33,7 @@ export function ServiceDetailClient({
   const [variantId, setVariantId] = useState(service.variants[0]?.id ?? "");
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [scheduleExpanded, setScheduleExpanded] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const relatedServices = SERVICES.filter((item) => item.categorySlug === service.categorySlug && item.id !== service.id).slice(0, 3);
   const activeVariant =
     service.variants.find((v) => v.id === variantId) ?? service.variants[0];
@@ -55,6 +56,18 @@ export function ServiceDetailClient({
     { q: "What if I need to change my booking?", a: "You can review your booking and request a schedule change from the bookings page, subject to available time slots." },
     { q: "Is the service covered by a warranty?", a: `This booking includes a ${service.warrantyDays}-day service warranty. If there is an issue, contact support from your booking details.` },
   ];
+
+  const isHardwareModel =
+    service.id === "srv-native-ro" ||
+    service.variants.some((v) => /native\s*m\d/i.test(v.label));
+  const isHomeSize = service.variants.some((v) =>
+    /\b(\d+\s*bhk|apartment|studio|villa|1\s*room|home)\b/i.test(v.label)
+  );
+  const variantStepTitle = isHardwareModel
+    ? "Choose your model"
+    : isHomeSize
+      ? "Choose your home size"
+      : "Choose your option";
 
   const toggleAddon = (id: string) => {
     setAddonIds((prev) =>
@@ -144,7 +157,9 @@ export function ServiceDetailClient({
             <div className="border-b border-zinc-100 px-5 py-5 sm:px-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500">At-home service</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
+                    {service.categorySlug === "native" ? "Native smart hardware" : "At-home service"}
+                  </p>
                   <h2 className="mt-1 text-lg font-semibold tracking-tight text-zinc-950">Make it yours</h2>
                 </div>
                 <div className="shrink-0 text-right">
@@ -173,7 +188,7 @@ export function ServiceDetailClient({
               <div className="space-y-3">
                 <div>
                   <p className="text-[11px] font-medium text-zinc-500">01</p>
-                  <h3 className="mt-0.5 text-sm font-semibold text-zinc-950">Choose your home size</h3>
+                  <h3 className="mt-0.5 text-sm font-semibold text-zinc-950">{variantStepTitle}</h3>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                 {service.variants.map((v) => {
@@ -310,90 +325,183 @@ export function ServiceDetailClient({
         </div>
       </div>
 
-      {/* Helpful details are grouped below the primary booking path. */}
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:gap-10">
-        <section id="service-includes" className="scroll-mt-24 border-y border-zinc-200 py-8 sm:py-10">
-          <div className="grid gap-6 lg:grid-cols-[minmax(200px,0.7fr)_minmax(0,1.3fr)] lg:gap-10">
+      {/* Helpful details grouped into clean cards matching the site theme */}
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(290px,0.75fr)] lg:gap-8">
+        <section
+          id="service-includes"
+          className="scroll-mt-24 rounded-[24px] border border-[#e6e2da] bg-white p-6 sm:p-8"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#ece7de] pb-5">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Included in your booking</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950">What&apos;s included</h2>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-zinc-600">A clear look at the work your professional will take care of during this visit.</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                Included in your booking
+              </p>
+              <h2 className="mt-1.5 font-sans text-2xl font-semibold tracking-tight text-zinc-950">
+                What&apos;s included
+              </h2>
+              <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-zinc-600">
+                A clear look at the work your professional will take care of during this visit.
+              </p>
             </div>
-            <ol className="divide-y divide-zinc-200">
-              {service.checklist.map((step, index) => (
-                <li key={step} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 py-4 first:pt-0 last:pb-0 sm:gap-4">
-                  <span className="pt-0.5 text-xs font-medium tabular-nums text-zinc-400">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="text-sm leading-relaxed text-zinc-800">{step}</span>
-                </li>
-              ))}
-            </ol>
+            <span className="rounded-full bg-[#faf8f4] border border-[#e6e2da] px-3 py-1 text-xs font-semibold text-zinc-700">
+              {service.checklist.length} steps · {formatDuration(totalDuration)}
+            </span>
           </div>
-          <details className="group mt-8 border-t border-zinc-200 pt-5">
-            <summary className="cursor-pointer list-none text-sm font-semibold text-zinc-800 marker:hidden">
-              More service details <ChevronDown className="float-right h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180" />
-            </summary>
-            <div className="mt-4 space-y-4">
-              <p className="text-sm leading-relaxed text-zinc-600">{service.description}</p>
-              {service.excluded.length > 0 && (
-                <div className="rounded-xl bg-zinc-50 p-4">
-                  <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-zinc-900"><AlertCircle className="h-4 w-4 text-zinc-500" />Please note</div>
-                  <ul className="space-y-1.5 text-sm leading-relaxed text-zinc-600">
-                    {service.excluded.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                </div>
+
+          <ol className="mt-5 grid gap-2.5">
+            {service.checklist.map((step, index) => (
+              <li
+                key={step}
+                className="flex items-start gap-3.5 rounded-2xl border border-[#ece7de] bg-[#faf8f4] px-4 py-3.5"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-[11px] font-semibold tabular-nums text-white mt-0.5">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="text-sm leading-relaxed text-zinc-800">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-6 border-t border-[#ece7de] pt-5">
+            <button
+              type="button"
+              aria-expanded={detailsOpen}
+              onClick={() => setDetailsOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-zinc-900 hover:text-blue-600 transition-colors"
+            >
+              <span>More service details &amp; rate card</span>
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 text-zinc-500 transition-transform duration-200",
+                  detailsOpen && "rotate-180"
+                )}
+              />
+            </button>
+
+            <div
+              className={cn(
+                "grid transition-[grid-template-rows,opacity] duration-300",
+                detailsOpen ? "grid-rows-[1fr] opacity-100 mt-4" : "grid-rows-[0fr] opacity-0"
               )}
-              {service.rateCard.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-sm font-semibold text-zinc-900">Additional service prices</h3>
-                  <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 px-3">
-                    {service.rateCard.map((row) => (
-                      <div key={row.item} className="flex items-start justify-between gap-4 py-3 text-sm">
-                        <span className="text-zinc-600">{row.item}</span>
-                        <span className="shrink-0 font-semibold tabular-nums text-zinc-950">{row.price}</span>
-                      </div>
-                    ))}
+            >
+              <div className="overflow-hidden space-y-4">
+                <p className="text-sm leading-relaxed text-zinc-600">{service.description}</p>
+                {service.excluded.length > 0 && (
+                  <div className="rounded-2xl border border-[#ece7de] bg-[#faf8f4] p-4">
+                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-700">
+                      <AlertCircle className="h-4 w-4 text-zinc-500" />
+                      Please note
+                    </div>
+                    <ul className="space-y-1.5 text-sm leading-relaxed text-zinc-600">
+                      {service.excluded.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
-              )}
+                )}
+                {service.rateCard.length > 0 && (
+                  <div>
+                    <h3 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Additional service prices
+                    </h3>
+                    <div className="divide-y divide-[#ece7de] rounded-2xl border border-[#e6e2da] bg-white px-4">
+                      {service.rateCard.map((row) => (
+                        <div
+                          key={row.item}
+                          className="flex items-start justify-between gap-4 py-3 text-sm"
+                        >
+                          <span className="text-zinc-600">{row.item}</span>
+                          <span className="shrink-0 font-semibold tabular-nums text-zinc-950">
+                            {row.price}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </details>
+          </div>
         </section>
 
         {leadPro && (
-          <aside className="border-t border-zinc-200 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Your professional</p>
-            <Link href={`/pros/${leadPro.id}`} className="mt-4 flex items-center justify-between gap-4 rounded-2xl transition-colors hover:bg-zinc-50 lg:-ml-3 lg:p-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-xs font-semibold text-white">{leadPro.initials}</div>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-zinc-950">{leadPro.name}</div>
-                  <div className="mt-0.5 text-xs text-zinc-500">{leadPro.rating} ★ · Verified specialist</div>
-                  <div className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-500">{leadPro.role}</div>
+          <aside className="rounded-[24px] border border-[#e6e2da] bg-[#faf8f4] p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                Your specialist
+              </p>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                <ShieldCheck className="h-3 w-3" /> Verified Pro
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-zinc-950 text-sm font-semibold text-white">
+                {leadPro.initials}
+              </div>
+              <div className="min-w-0">
+                <div className="truncate font-sans text-base font-semibold text-zinc-950">
+                  {leadPro.name}
+                </div>
+                <div className="mt-0.5 text-xs text-zinc-600 line-clamp-1">
+                  {leadPro.role}
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-zinc-400" />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-xl border border-[#e6e2da] bg-white px-3 py-2.5">
+                <div className="text-[10px] text-zinc-500">Rating</div>
+                <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-950">
+                  {leadPro.rating} ★
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#e6e2da] bg-white px-3 py-2.5">
+                <div className="text-[10px] text-zinc-500">On-time</div>
+                <div className="mt-0.5 text-sm font-semibold tabular-nums text-emerald-700">
+                  {leadPro.onTimeRate}%
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#e6e2da] bg-white px-3 py-2.5">
+                <div className="text-[10px] text-zinc-500">Jobs</div>
+                <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-950">
+                  {leadPro.completedJobs.toLocaleString("en-IN")}
+                </div>
+              </div>
+            </div>
+
+            <p className="text-xs leading-relaxed text-zinc-600">
+              Trained and background verified for a thoughtful in-home service.
+            </p>
+
+            <Link
+              href={`/pros/${leadPro.id}`}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
+            >
+              View specialist profile <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <p className="mt-4 text-xs leading-relaxed text-zinc-500">Trained and background verified for a thoughtful in-home service.</p>
           </aside>
         )}
       </div>
-      <section className="mt-10 border-t border-zinc-200 pt-8" aria-labelledby="service-faq-title">
-        <h2 id="service-faq-title" className="text-2xl font-semibold tracking-tight text-zinc-950">Questions about {service.title}</h2>
-        <div className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
-          {serviceFaqs.map((faq, index) => <div key={faq.q}>
-            <button type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)} className="flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-sm font-medium text-zinc-900"><span>{faq.q}</span><ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", openFaq === index && "rotate-180")} /></button>
-            {openFaq === index && <p className="max-w-3xl pb-4 pr-8 text-sm leading-relaxed text-zinc-600">{faq.a}</p>}
-          </div>)}
-        </div>
-      </section>
       {relatedServices.length > 0 && <section className="mt-10" aria-labelledby="related-services-title">
-        <h2 id="related-services-title" className="text-2xl font-semibold tracking-tight text-zinc-950">More in {service.categoryName}</h2>
+        <h2 id="related-services-title" className="font-sans text-2xl font-semibold tracking-tight text-zinc-950">More in {service.categoryName}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">{relatedServices.map((item) => <Link key={item.id} href={`/services/${item.slug}`} className="group flex items-center gap-3 rounded-2xl border border-zinc-200 p-3 transition hover:border-zinc-400 active:scale-[0.99]">
           <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-100"><Image src={getServiceImage(item)} alt={item.title} fill sizes="64px" className="object-cover" /></span>
           <span className="min-w-0"><span className="block line-clamp-2 text-sm font-semibold text-zinc-900">{item.title}</span><span className="mt-1 block text-xs text-zinc-500">From {formatINR(item.price)} · {item.etaLabel}</span></span><ArrowRight className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5" />
         </Link>)}</div>
       </section>}
       </div>
+      <FaqAccordionSection
+        id="service-faq-stage"
+        title={`Questions about ${service.title}`}
+        subtitle="Clear answers before your professional arrives."
+        eyebrow={service.categoryName}
+        overview={service.subtitle}
+        trustLabel={`${service.warrantyDays}-day warranty · ₹${service.damageCover.toLocaleString("en-IN")} damage cover`}
+        ctaHref={`/services?category=${service.categorySlug}`}
+        ctaLabel={`More in ${service.categoryName}`}
+        faqs={serviceFaqs}
+      />
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_24px_-20px_rgba(0,0,0,0.35)] backdrop-blur md:hidden">
           <button
             type="button"

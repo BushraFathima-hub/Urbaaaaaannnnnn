@@ -12,6 +12,7 @@ import {
   getCategoryImage,
   getServiceCampaign,
   getServiceImage,
+  rankServicesByQuery,
 } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import { cn, formatINR } from "@/lib/utils";
@@ -60,14 +61,8 @@ function ServicesBrowserInner() {
   const newServicesCount = useMemo(() => SERVICES.filter((s) => s.isNew).length, []);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = SERVICES.filter((s) => {
+    const baseList = SERVICES.filter((s) => {
       const catOk = activeCategory === "all" || s.categorySlug === activeCategory;
-      const textOk =
-        !q ||
-        s.title.toLowerCase().includes(q) ||
-        s.subtitle.toLowerCase().includes(q) ||
-        s.categoryName.toLowerCase().includes(q);
       const chipOk =
         quickFilter === "none"
           ? true
@@ -78,8 +73,10 @@ function ServicesBrowserInner() {
               : quickFilter === "bestseller"
                 ? Boolean(s.bestseller)
                 : s.etaLabel.includes("min");
-      return catOk && textOk && chipOk;
+      return catOk && chipOk;
     });
+
+    const list = query.trim() ? rankServicesByQuery(baseList, query) : baseList;
 
     if (sortBy === "price-asc") return [...list].sort((a, b) => a.price - b.price);
     if (sortBy === "rating") return [...list].sort((a, b) => b.rating - a.rating);
@@ -417,7 +414,7 @@ function ServicesBrowserInner() {
       {/* Main 2-Column Layout: Sticky Section Rail + Cards */}
       <section className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
         {/* Sticky Desktop Left Section Rail */}
-        <aside className="hidden xl:block xl:col-span-2 sticky top-28 space-y-2">
+        <aside className="hidden xl:block xl:col-span-3 sticky top-28 space-y-2">
           <div className="ios-card bg-white p-2.5 space-y-1">
             <div className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
               Jump to Section
@@ -469,13 +466,17 @@ function ServicesBrowserInner() {
                         : "text-zinc-700 hover:bg-[#f5f5f7]"
                     )}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <img
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Image
                         src={getCategoryImage(cat.slug)}
-                        alt={cat.name}
-                        className="w-6 h-6 rounded-md object-cover shrink-0"
+                        alt=""
+                        width={24}
+                        height={24}
+                        unoptimized
+                        loading="eager"
+                        className="w-6 h-6 rounded-md object-cover shrink-0 bg-[#f5f2ed]"
                       />
-                      <span className="truncate">{cat.name}</span>
+                      <span className="leading-snug line-clamp-2">{cat.name}</span>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {cat.hasNew && (
@@ -496,7 +497,7 @@ function ServicesBrowserInner() {
         </aside>
 
         {/* Right Service Grid / Sections */}
-        <div className="min-w-0 lg:col-span-12 xl:col-span-10">
+        <div className="min-w-0 lg:col-span-12 xl:col-span-9">
           {filtered.length === 0 ? (
             <div className="ios-card bg-white p-12 text-center space-y-3">
               <p className="text-sm text-zinc-600">No services match your current filters.</p>

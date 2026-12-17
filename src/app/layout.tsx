@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { GlobalOverlays } from "@/components/global-overlays";
 import { FloatingCartBar } from "@/components/floating-cart-bar";
+import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -43,8 +44,11 @@ export default function RootLayout({
     <html lang="en">
       <body className="min-h-[100dvh] flex flex-col bg-white text-zinc-950 antialiased">
         <BookingProvider>
+          <SmoothScrollProvider />
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main className="relative z-10 flex-1 bg-white shadow-[0_24px_64px_-16px_rgba(20,20,22,0.34)]">
+            {children}
+          </main>
           <Footer />
           <GlobalOverlays />
           <FloatingCartBar />
