@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { CITIES, ServiceItem } from "@/data/catalog";
 
 export interface CartEntry {
@@ -76,6 +77,7 @@ interface BookingContextValue {
   setLastOrder: (order: ConfirmedOrder | null) => void;
   orders: ConfirmedOrder[];
   addOrder: (order: ConfirmedOrder) => void;
+  clearOrders: () => void;
   rescheduleOrder: (orderId: string, day: string, time: string) => void;
 
   quickAddService: (service: ServiceItem) => void;
@@ -112,6 +114,7 @@ export function formatFriendlyDate(iso: string): string {
 }
 
 export function BookingProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [cityIndex, setCityIndex] = useState(0);
   const [customLocation, setCustomLocation] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState(false);
@@ -286,6 +289,13 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     hydrated,
   ]);
 
+  // Close overlays cleanly on route transitions
+  useEffect(() => {
+    setCommandOpen(false);
+    setCartDrawerOpen(false);
+    setModalServiceState(null);
+  }, [pathname]);
+
   // Global Cmd+K / Ctrl+K shortcut for Command Palette
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -337,6 +347,11 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const addOrder = (order: ConfirmedOrder) => {
     setLastOrder(order);
     setOrders((prev) => [order, ...prev]);
+  };
+
+  const clearOrders = () => {
+    setOrders([]);
+    setLastOrder(null);
   };
 
   const rescheduleOrder = (orderId: string, day: string, time: string) => {
@@ -430,6 +445,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         setLastOrder,
         orders,
         addOrder,
+        clearOrders,
         rescheduleOrder,
         quickAddService,
         getServiceQuantity,

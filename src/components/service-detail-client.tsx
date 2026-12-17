@@ -14,7 +14,7 @@ import {
   AlertCircle,
   ArrowRight,
 } from "lucide-react";
-import { ProProfile, ServiceItem, SERVICES, getServiceImage } from "@/data/catalog";
+import { ProProfile, ServiceItem, SERVICES, getProPortrait, getServiceImage } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import { SchedulePicker } from "@/components/schedule-picker";
 import { FaqAccordionSection } from "@/components/faq-accordion-section";
@@ -436,9 +436,12 @@ export function ServiceDetailClient({
             </div>
 
             <div className="flex items-center gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-zinc-950 text-sm font-semibold text-white">
-                {leadPro.initials}
-              </div>
+              <img
+                src={getProPortrait(leadPro.id)}
+                alt={leadPro.name}
+                referrerPolicy="no-referrer"
+                className="h-12 w-12 shrink-0 rounded-2xl border border-[#e6e2da] object-cover object-[center_25%]"
+              />
               <div className="min-w-0">
                 <div className="truncate font-sans text-base font-semibold text-zinc-950">
                   {leadPro.name}

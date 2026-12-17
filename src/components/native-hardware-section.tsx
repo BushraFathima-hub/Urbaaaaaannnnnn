@@ -194,12 +194,12 @@ export function NativeHardwareSection() {
         <div className="grid gap-8 lg:grid-cols-2">
           <ReadingMorphCard
             title="Native Water Purifier"
-            author={`NATIVE / ${roModel === "v-m2" ? "M2-RO" : "M1-RO"} · ₹0 Same-day install`}
+            author={`${roModel === "v-m2" ? "M2-RO" : "M1-RO"} · ₹0 Install`}
             headerAction={roHeaderAction}
             synopsis="10-stage RO, UV, and alkaline purifier with an 8L stainless tank and 2-year zero-service warranty."
             stats={roStats}
             scenes={RO_SCENES}
-            resumeLabel="Add · Free Install"
+            resumeLabel="Add · ₹0 Install"
             onResume={handleAddPurifier}
             width="100%"
             height="540px"
@@ -208,12 +208,12 @@ export function NativeHardwareSection() {
 
           <ReadingMorphCard
             title="Native Smart Lock"
-            author="NATIVE / LOCK-PRO · ₹0 Carpenter fit"
+            author="LOCK-PRO · ₹0 Fit"
             headerAction={lockHeaderAction}
             synopsis="0.3s biometric fingerprint unlock, 2K peephole camera, NFC access, and concealed mortise fitting."
             stats={lockStats}
             scenes={LOCK_SCENES}
-            resumeLabel="Add · Free Fit"
+            resumeLabel="Add · ₹0 Fit"
             onResume={handleAddSmartLock}
             width="100%"
             height="540px"

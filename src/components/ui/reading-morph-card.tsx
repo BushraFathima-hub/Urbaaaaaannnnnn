@@ -183,6 +183,7 @@ const css =
   ".rmc-btn:focus-visible,.rmc-arrow:focus-visible,.rmc-dot:focus-visible{outline:2px solid #e2763f;outline-offset:2px}" +
   ".rmc-btnshadow{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;box-shadow:0 10px 22px -8px rgba(0,0,0,.35);z-index:2}" +
   "@container (max-width:340px){.rmc-ghost-a .rmc-gstats{grid-template-columns:repeat(4,auto);justify-content:space-between}.rmc-ghost-a .rmc-gstat{padding:0 0 0 10px}}" +
+  "@container (max-width:390px){.rmc-ghost-a{padding:16px 16px}.rmc-ghost-a .rmc-head{gap:8px}.rmc-ghost-a .rmc-t{font-size:18px!important}.rmc-ghost-a .rmc-a,.rmc-ghost-b .rmc-a{font-size:12px!important}.rmc-ghost-b .rmc-t{font-size:22px!important}.rmc-ghost-a .rmc-gbtn{height:32px;padding:0 12px;font-size:11.5px}}" +
   "@container (max-width:380px){.rmc-ghost-b .rmc-gbtn{flex:1 1 100%;margin-left:0}}"
 
 
@@ -287,9 +288,10 @@ export default function ReadingMorphCard({
 
     const t = at(g.title, mt)
     if (L.title) {
+      const compact = card.clientWidth <= 390
       place(L.title, t)
       L.title.style.width = t.w + 1 + "px"
-      L.title.style.fontSize = lerp(25, 29, mt) + "px"
+      L.title.style.fontSize = lerp(compact ? 18 : 25, compact ? 22 : 29, mt) + "px"
       ink(L.title, t, fb)
     }
     const a = at(g.author, mt)

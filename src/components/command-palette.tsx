@@ -48,7 +48,12 @@ export function CommandPalette() {
   if (!commandOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search services"
+    >
       <div
         className="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs"
         onClick={() => setCommandOpen(false)}

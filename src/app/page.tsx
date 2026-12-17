@@ -19,6 +19,7 @@ import {
   SERVICES,
   getCategoryCampaign,
   getCategoryImage,
+  getProPortrait,
 } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import { NativeHardwareSection } from "@/components/native-hardware-section";
@@ -599,15 +600,9 @@ function CustomerReviewsSection() {
 }
 
 function VerifiedExpertsSection() {
-  const expertPortraits = [
-    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
-    "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
-    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
-    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
-  ];
   const galleryPortraits = [
     "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
-    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
+    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
     "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
     "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?auto=format&fit=crop&crop=faces&w=500&h=620&q=80",
   ];
@@ -620,7 +615,7 @@ function VerifiedExpertsSection() {
       className={cn("group relative block aspect-[0.82] overflow-hidden rounded-[14px] bg-zinc-200 shadow-[0_14px_34px_-24px_rgba(0,0,0,0.34)] transition duration-300 hover:z-10 hover:-translate-y-1 hover:shadow-[0_20px_42px_-22px_rgba(0,0,0,0.34)] md:w-full", index % 2 === 0 ? "md:translate-y-5" : "md:-translate-y-5")}
     >
       <img
-        src={expertPortraits[index % expertPortraits.length]}
+        src={getProPortrait(pro.id)}
         alt=""
         loading="lazy"
         decoding="async"
