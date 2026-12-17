@@ -14,7 +14,7 @@ import {
   AlertCircle,
   ArrowRight,
 } from "lucide-react";
-import { ProProfile, ServiceItem, getServiceImage } from "@/data/catalog";
+import { ProProfile, ServiceItem, SERVICES, getServiceImage } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import { SchedulePicker } from "@/components/schedule-picker";
 import { cn, formatINR } from "@/lib/utils";
@@ -27,12 +27,13 @@ export function ServiceDetailClient({
   leadPro?: ProProfile;
 }) {
   const router = useRouter();
-  const { addToCart, setCartDrawerOpen, cartCount, selectedDay, selectedSlot } = useBooking();
+  const { addToCart, setCartDrawerOpen, selectedDay, selectedSlot } = useBooking();
 
   const [variantId, setVariantId] = useState(service.variants[0]?.id ?? "");
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [scheduleExpanded, setScheduleExpanded] = useState(false);
-
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const relatedServices = SERVICES.filter((item) => item.categorySlug === service.categorySlug && item.id !== service.id).slice(0, 3);
   const activeVariant =
     service.variants.find((v) => v.id === variantId) ?? service.variants[0];
   const chosenAddons = service.addons.filter((a) => addonIds.includes(a.id));
@@ -48,6 +49,12 @@ export function ServiceDetailClient({
     if (!hours) return `${minutes} min`;
     return remainder ? `${hours} hr ${remainder} min` : `${hours} ${hours === 1 ? "hr" : "hrs"}`;
   };
+  const serviceFaqs = [
+    { q: `What is included with ${service.title.toLowerCase()}?`, a: service.checklist.slice(0, 3).join(" ") || service.description },
+    { q: "How long does this service take?", a: `Most visits take about ${formatDuration(totalDuration)}. Your professional will confirm the scope before beginning.` },
+    { q: "What if I need to change my booking?", a: "You can review your booking and request a schedule change from the bookings page, subject to available time slots." },
+    { q: "Is the service covered by a warranty?", a: `This booking includes a ${service.warrantyDays}-day service warranty. If there is an issue, contact support from your booking details.` },
+  ];
 
   const toggleAddon = (id: string) => {
     setAddonIds((prev) =>
@@ -94,7 +101,7 @@ export function ServiceDetailClient({
       </div>
 
       {/* Service overview and booking choices stay together for a shorter booking path. */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-28 sm:py-8 sm:pb-8">
         <div className="grid items-start gap-6 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)] lg:gap-10">
           <div id="service-overview" className="min-w-0 space-y-5 md:sticky md:top-20 md:self-start">
           <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100">
@@ -148,6 +155,16 @@ export function ServiceDetailClient({
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-600">
                 <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-emerald-600" />{service.warrantyDays}-day warranty</span>
                 <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-zinc-500" />About {formatDuration(totalDuration)}</span>
+              </div>
+              <div className="mt-5" aria-label="Booking progress">
+                <div className="mb-2 flex items-center justify-between text-[11px] text-zinc-500">
+                  <span>Booking steps</span><span>1 of 3 · Choose, schedule, book</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <span className="h-1 rounded-full bg-zinc-950" />
+                  <span className={cn("h-1 rounded-full", scheduleExpanded ? "bg-zinc-950" : "bg-zinc-200")} />
+                  <span className="h-1 rounded-full bg-zinc-200" />
+                </div>
               </div>
             </div>
 
@@ -360,23 +377,37 @@ export function ServiceDetailClient({
           </aside>
         )}
       </div>
+      <section className="mt-10 border-t border-zinc-200 pt-8" aria-labelledby="service-faq-title">
+        <h2 id="service-faq-title" className="text-2xl font-semibold tracking-tight text-zinc-950">Questions about {service.title}</h2>
+        <div className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
+          {serviceFaqs.map((faq, index) => <div key={faq.q}>
+            <button type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)} className="flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-sm font-medium text-zinc-900"><span>{faq.q}</span><ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", openFaq === index && "rotate-180")} /></button>
+            {openFaq === index && <p className="max-w-3xl pb-4 pr-8 text-sm leading-relaxed text-zinc-600">{faq.a}</p>}
+          </div>)}
+        </div>
+      </section>
+      {relatedServices.length > 0 && <section className="mt-10" aria-labelledby="related-services-title">
+        <h2 id="related-services-title" className="text-2xl font-semibold tracking-tight text-zinc-950">More in {service.categoryName}</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">{relatedServices.map((item) => <Link key={item.id} href={`/services/${item.slug}`} className="group flex items-center gap-3 rounded-2xl border border-zinc-200 p-3 transition hover:border-zinc-400 active:scale-[0.99]">
+          <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-100"><Image src={getServiceImage(item)} alt={item.title} fill sizes="64px" className="object-cover" /></span>
+          <span className="min-w-0"><span className="block line-clamp-2 text-sm font-semibold text-zinc-900">{item.title}</span><span className="mt-1 block text-xs text-zinc-500">From {formatINR(item.price)} · {item.etaLabel}</span></span><ArrowRight className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5" />
+        </Link>)}</div>
+      </section>}
       </div>
-      {cartCount === 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_24px_-20px_rgba(0,0,0,0.35)] backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_24px_-20px_rgba(0,0,0,0.35)] backdrop-blur md:hidden">
           <button
             type="button"
-            onClick={() => document.getElementById("booking-details")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl bg-zinc-950 px-4 py-2.5 text-left text-white"
-            aria-label={`Choose a package for ${service.title}, starting at ${formatINR(service.price)}`}
+            onClick={() => handleBook(true)}
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-zinc-950 px-4 py-2.5 text-left text-white transition-transform active:scale-[0.99]"
+            aria-label={`Book ${service.title} for ${formatINR(unitPrice)}`}
           >
             <span className="min-w-0">
-              <span className="block text-[10px] text-zinc-300">From {formatINR(service.price)}</span>
-              <span className="block truncate text-xs font-semibold">Choose package &amp; time</span>
+              <span className="block truncate text-[10px] text-zinc-300">{service.title}</span>
+              <span className="block truncate text-sm font-semibold">{formatINR(unitPrice)} · {selectedDay}, {selectedSlot}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-1 text-xs font-semibold">Book <ArrowRight className="h-4 w-4" /></span>
+            <span className="flex shrink-0 items-center gap-1 text-xs font-semibold">Book now <ArrowRight className="h-4 w-4" /></span>
           </button>
         </div>
-      )}
     </div>
   );
 }
