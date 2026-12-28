@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getProById, getServiceBySlug, SERVICES } from "@/data/catalog";
+import { SERVICES, getProById, getServiceBySlug } from "@/data/catalog";
 import { ServiceDetailClient } from "@/components/service-detail-client";
 
 export function generateStaticParams() {
@@ -13,10 +13,8 @@ export default async function ServiceDetailPage({
 }) {
   const { slug } = await params;
   const service = getServiceBySlug(slug);
-  if (!service) {
-    notFound();
-  }
-  const leadPro = getProById(service.leadProId);
+  if (!service) notFound();
 
+  const leadPro = getProById(service.leadProId);
   return <ServiceDetailClient service={service} leadPro={leadPro} />;
 }

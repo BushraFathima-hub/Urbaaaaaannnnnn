@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getProById, PROS, SERVICES } from "@/data/catalog";
+import { PROS, SERVICES, getProById } from "@/data/catalog";
 import { ProProfileClient } from "@/components/pro-profile-client";
 
 export function generateStaticParams() {
@@ -13,12 +13,8 @@ export default async function ProProfilePage({
 }) {
   const { id } = await params;
   const pro = getProById(id);
-  if (!pro) {
-    notFound();
-  }
-  const services = SERVICES.filter(
-    (s) => s.leadProId === pro.id || s.categorySlug === pro.categorySlug
-  );
+  if (!pro) notFound();
 
+  const services = SERVICES.filter((s) => s.leadProId === pro.id);
   return <ProProfileClient pro={pro} services={services} />;
 }

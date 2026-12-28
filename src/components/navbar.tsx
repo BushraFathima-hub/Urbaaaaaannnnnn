@@ -379,10 +379,27 @@ export function Navbar() {
               </div>
 
               <Link
-                href="/#categories-stage"
-                className="dock-spring hidden lg:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-700 hover:bg-[#faf8f4] hover:text-zinc-950"
+                href="/native"
+                className={cn(
+                  "dock-spring hidden lg:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold",
+                  pathname === "/native"
+                    ? "bg-zinc-900 text-white"
+                    : "text-zinc-700 hover:bg-[#faf8f4] hover:text-zinc-950"
+                )}
               >
-                Browse
+                Native
+              </Link>
+
+              <Link
+                href="/instahelp"
+                className={cn(
+                  "dock-spring hidden lg:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold",
+                  pathname === "/instahelp"
+                    ? "bg-zinc-900 text-white"
+                    : "text-zinc-700 hover:bg-[#faf8f4] hover:text-zinc-950"
+                )}
+              >
+                InstaHelp
               </Link>
 
               <Link
@@ -506,14 +523,35 @@ export function Navbar() {
               <Link
                 href="/services"
                 onClick={() => setMobileMenuOpen(false)}
-                className="min-h-11 px-3.5 py-2.5 rounded-lg border border-[#e6e2da] bg-[#faf8f4] text-sm font-semibold text-zinc-950 text-center"
+                className="min-h-11 px-3 py-2.5 rounded-lg border border-[#e6e2da] bg-[#faf8f4] text-sm font-semibold text-zinc-950 flex items-center justify-center text-center"
               >
                 All Services
               </Link>
               <Link
+                href="/categories"
+                onClick={() => setMobileMenuOpen(false)}
+                className="min-h-11 px-3 py-2.5 rounded-lg border border-[#e6e2da] bg-[#faf8f4] text-sm font-semibold text-zinc-950 flex items-center justify-center text-center"
+              >
+                Categories
+              </Link>
+              <Link
+                href="/native"
+                onClick={() => setMobileMenuOpen(false)}
+                className="min-h-11 px-3 py-2.5 rounded-lg border border-[#e6e2da] bg-[#faf8f4] text-sm font-semibold text-zinc-950 flex items-center justify-center text-center"
+              >
+                Native
+              </Link>
+              <Link
+                href="/instahelp"
+                onClick={() => setMobileMenuOpen(false)}
+                className="min-h-11 px-3 py-2.5 rounded-lg border border-[#e6e2da] bg-[#faf8f4] text-sm font-semibold text-zinc-950 flex items-center justify-center text-center"
+              >
+                InstaHelp
+              </Link>
+              <Link
                 href="/bookings"
                 onClick={() => setMobileMenuOpen(false)}
-                className="min-h-11 px-3.5 py-2.5 rounded-lg border border-[#e6e2da] bg-[#faf8f4] text-sm font-semibold text-zinc-950 text-center"
+                className="col-span-2 min-h-11 px-3 py-2.5 rounded-lg bg-zinc-950 text-sm font-semibold text-white flex items-center justify-center text-center"
               >
                 My Bookings
               </Link>

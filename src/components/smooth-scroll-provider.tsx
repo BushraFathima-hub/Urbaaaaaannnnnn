@@ -89,6 +89,7 @@ export function SmoothScrollProvider() {
 
   // Smooth scroll-triggered reveal for below-the-fold sections across all routes
   useEffect(() => {
+    if (pathname === "/marketplace") return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion || typeof IntersectionObserver === "undefined") return;
 
@@ -135,7 +136,11 @@ export function SmoothScrollProvider() {
     <div
       aria-hidden="true"
       ref={progressRef}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-zinc-900/75"
+      className={
+        pathname === "/marketplace"
+          ? "hidden"
+          : "pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-zinc-900/75"
+      }
       style={{ transform: "scaleX(0)", willChange: "transform" }}
     />
   );

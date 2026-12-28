@@ -43,6 +43,7 @@ export function FloatingCartBar() {
   const showCartBar =
     cartCount > 0 &&
     pathname !== "/checkout" &&
+    pathname !== "/marketplace" &&
     !/^\/services\/[^/]+/.test(pathname) &&
     !cartDrawerOpen &&
     !commandOpen &&
@@ -52,8 +53,12 @@ export function FloatingCartBar() {
     <>
       {toastMessage && (
         <div
-          className={`fixed right-4 sm:right-6 z-50 ios-glass-dark text-white border border-zinc-800 rounded-xl px-4 py-2.5 text-xs flex items-center gap-2.5 transition-all ${
-            showCartBar ? "safe-bottom-toast-bar" : "safe-bottom-toast-dock"
+          className={`pointer-events-none fixed z-[70] ios-glass-dark text-white border border-zinc-800 rounded-xl px-4 py-2 text-xs flex items-center gap-2 transition-all shadow-lg ${
+            pathname === "/marketplace"
+              ? "top-[74px] left-1/2 -translate-x-1/2"
+              : showCartBar
+                ? "right-4 sm:right-6 safe-bottom-toast-bar"
+                : "right-4 sm:right-6 safe-bottom-toast-dock"
           }`}
         >
           <CheckCircle2

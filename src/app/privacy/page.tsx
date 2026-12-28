@@ -1,32 +1,27 @@
-import type { Metadata } from "next";
 import { EditorialPage } from "@/components/editorial-page";
-
-export const metadata: Metadata = {
-  title: "Privacy Policy — Urban Company",
-};
 
 export default function PrivacyPage() {
   return (
     <EditorialPage
-      eyebrow="Legal"
+      eyebrow="Legal · Privacy Policy"
       title="Privacy Policy"
-      summary="How we handle your service location, booking schedule, and contact details."
-      ctaHref="/bookings"
-      ctaLabel="View your bookings"
+      summary="How Urban Company handles your location, booking details, contact numbers, and local browser storage."
       sections={[
         {
-          heading: "Location & address data",
-          body: "Your selected city, locality, or optional GPS lookup is used strictly to show local service availability, accurate ETA windows, and to dispatch your assigned specialist.",
+          heading: "Data Used for Dispatch",
+          body: "Your selected city, address, contact number, and arrival slot are used solely to schedule your booking and issue your Start-Job OTP.",
         },
         {
-          heading: "Booking & verification controls",
-          body: "Your phone number and 4-digit start-job OTP are shared only to coordinate arrival and verify service start at your doorstep.",
+          heading: "Local Browser Storage",
+          body: "In this web experience, cart items, chosen city, and confirmed booking previews are stored locally in your browser via localStorage and can be cleared at any time.",
         },
         {
-          heading: "Local browser storage",
-          body: "Cart items, scheduled slots, and recent searches are stored locally in your browser so your booking summary persists smoothly across pages.",
+          heading: "Contact for Privacy Requests",
+          body: "Write to privacy@urbancompany.com for questions about data handling or deletion requests.",
         },
       ]}
+      ctaHref="/contact"
+      ctaLabel="Contact support desk"
     />
   );
 }
