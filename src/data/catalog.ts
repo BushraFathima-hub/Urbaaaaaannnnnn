@@ -1,3 +1,5 @@
+import { MISSING_UC_SERVICES } from "./uc-additions";
+
 export interface ServiceVariant {
   id: string;
   label: string;
@@ -194,6 +196,26 @@ export const CATEGORIES: CategoryMeta[] = [
     startingPrice: 12499,
     etaLabel: "Same-day install",
     activeProsCount: 14,
+  },
+  {
+    slug: "instahelp",
+    code: "09 / INSTAHELP",
+    name: "InstaHelp House Help",
+    shortDesc: "Trained domestic helpers in 15 min for chores, dishes, and laundry.",
+    startingPrice: 179,
+    etaLabel: "15 min ETA",
+    activeProsCount: 64,
+    hasNew: true,
+  },
+  {
+    slug: "laser-clinic",
+    code: "10 / LASER CLINIC",
+    name: "Laser Hair Reduction & Skin",
+    shortDesc: "Dermatologist-guided diode laser and clinical skin rituals at home.",
+    startingPrice: 499,
+    etaLabel: "Same-day slot",
+    activeProsCount: 19,
+    hasNew: true,
   },
 ];
 
@@ -1633,6 +1655,7 @@ export const SERVICES: ServiceItem[] = [
     leadProId: "pro-rajesh",
   },
   ...ADDED_SERVICES,
+  ...MISSING_UC_SERVICES,
 ];
 
 export const NATIVE_PRODUCTS: NativeProduct[] = [
@@ -1739,6 +1762,10 @@ export function getCategoryImage(categorySlug: string): string {
       return "/images/cat-trades.webp";
     case "native":
       return "/images/native-hardware.webp";
+    case "instahelp":
+      return "/images/instahelp-promo.webp";
+    case "laser-clinic":
+      return "/images/srv-salon-hair-removal-device.webp";
     default:
       return "/images/hero-home-care.webp";
   }
@@ -1896,6 +1923,24 @@ const CATEGORY_CAMPAIGNS: Record<string, CampaignIdentity> = {
     accentText: "text-[#27272A]",
     dividerColor: "border-[#D8D4C9]",
     ctaText: "text-zinc-900 hover:text-blue-600",
+  },
+  instahelp: {
+    headline: "HELP IN 15 MINUTES",
+    experienceLine: "Trained home helpers for dishes, dusting, sweeping, and laundry resets.",
+    surfaceBg: "bg-[#F0F6FC]",
+    borderColor: "border-[#CBE0F4]",
+    accentText: "text-[#164E8A]",
+    dividerColor: "border-[#CBE0F4]",
+    ctaText: "text-[#164E8A] hover:text-zinc-950",
+  },
+  "laser-clinic": {
+    headline: "CLINICAL LASER AT HOME",
+    experienceLine: "US-FDA approved cooling diode laser and dermal consultations privately at home.",
+    surfaceBg: "bg-[#FAF0F3]",
+    borderColor: "border-[#E9CED6]",
+    accentText: "text-[#923252]",
+    dividerColor: "border-[#E9CED6]",
+    ctaText: "text-[#7A2743] hover:text-zinc-950",
   },
 };
 

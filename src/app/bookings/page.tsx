@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,8 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { SERVICES } from "@/data/catalog";
-import { getTodayISO, useBooking } from "@/context/booking-context";
-import { SchedulePicker } from "@/components/schedule-picker";
+import { useBooking } from "@/context/booking-context";
 import { cn, formatINR } from "@/lib/utils";
 
 const RESCHEDULE_OPTIONS = [
@@ -22,20 +21,18 @@ const RESCHEDULE_OPTIONS = [
 ];
 
 export default function BookingsPage() {
-  const { orders, addOrder, clearOrders, rescheduleOrder, currentCity, showToast } =
-    useBooking();
+  const {
+    orders,
+    addOrder,
+    clearOrders,
+    rescheduleOrder,
+    currentCity,
+    showToast,
+  } = useBooking();
   const [rescheduleOpenId, setRescheduleOpenId] = useState<string | null>(null);
   const [warrantyClaimedIds, setWarrantyClaimedIds] = useState<
     Record<string, boolean>
   >({});
-
-  const [draftISO, setDraftISO] = useState<string>("");
-  const [draftDay, setDraftDay] = useState<string>("Today");
-  const [draftTime, setDraftTime] = useState<string>("4:30 PM");
-
-  useEffect(() => {
-    setDraftISO(getTodayISO());
-  }, []);
 
   const loadSampleBooking = () => {
     const sample = SERVICES[0];
@@ -75,14 +72,14 @@ export default function BookingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf8f4] py-8 sm:py-12 pb-16">
+    <div className="min-h-screen bg-[#faf8f4] py-8 sm:py-12 pb-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
               My bookings &amp; warranty
             </p>
-            <h1 className="mt-1.5 font-sans text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
+            <h1 className="mt-1.5 font-serif text-3xl sm:text-4xl text-zinc-950">
               Active &amp; past home visits
             </h1>
           </div>
@@ -94,14 +91,14 @@ export default function BookingsPage() {
                   clearOrders();
                   showToast("Booking history cleared");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6e2da] bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-950"
+                className="rounded-xl border border-[#e6e2da] bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 hover:border-zinc-900"
               >
                 Clear history
               </button>
             )}
             <Link
               href="/services"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-600"
             >
               Book New Service <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -109,28 +106,27 @@ export default function BookingsPage() {
         </div>
 
         {orders.length === 0 ? (
-          <div className="rounded-[24px] border border-[#e6e2da] bg-white p-8 sm:p-12 text-center space-y-5">
-            <div className="space-y-2">
-              <h2 className="font-sans text-xl font-semibold text-zinc-950">
-                No active bookings yet
-              </h2>
-              <p className="mx-auto max-w-md text-sm leading-relaxed text-zinc-500">
-                When you confirm a service in Checkout, your start-job OTP, reschedule calendar, and 30-day warranty claim appear here.
-              </p>
-            </div>
+          <div className="rounded-2xl border border-[#e6e2da] bg-white p-10 text-center space-y-4">
+            <h2 className="font-serif text-2xl text-zinc-950">
+              No active bookings yet
+            </h2>
+            <p className="text-sm text-zinc-600">
+              Book a home service or load a sample visit to preview Start-Job OTP,
+              rescheduling, and 30-day warranty claims.
+            </p>
             <div className="flex flex-wrap justify-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={loadSampleBooking}
-                className="rounded-xl border border-[#dcd6ca] bg-[#faf8f4] px-4 py-2.5 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-950"
+                className="rounded-xl border border-[#e6e2da] bg-[#faf8f4] px-4 py-2.5 text-xs font-semibold text-zinc-900 hover:border-zinc-950"
               >
                 Load Sample Active Booking
               </button>
               <Link
                 href="/services"
-                className="rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-600"
               >
-                Browse Services
+                Browse Services <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
@@ -138,78 +134,80 @@ export default function BookingsPage() {
           <div className="space-y-5">
             {orders.map((order) => {
               const claimed = Boolean(warrantyClaimedIds[order.orderId]);
-              const isRescheduling = rescheduleOpenId === order.orderId;
+              const rescheduleOpen = rescheduleOpenId === order.orderId;
               return (
                 <article
                   key={order.orderId}
-                  className="overflow-hidden rounded-[24px] border border-[#e6e2da] bg-white"
+                  className="overflow-hidden rounded-2xl border border-[#e6e2da] bg-white"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 px-6 py-4 text-white">
+                  <div className="bg-zinc-950 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+                      <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                       <div>
-                        <div className="text-sm font-semibold">{order.orderId}</div>
+                        <div className="font-mono text-sm font-semibold">
+                          {order.orderId}
+                        </div>
                         <div className="text-xs text-zinc-400">
                           Booked {order.createdAt} · {order.paymentMethod}
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[10px] uppercase tracking-wider text-zinc-400">
-                        Start-job OTP
+                      <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
+                        Start-Job OTP
                       </div>
-                      <div className="font-mono text-lg font-bold tracking-widest text-emerald-400">
+                      <div className="font-mono text-xl font-bold text-emerald-400 tabular-nums">
                         {order.otp}
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-6 space-y-5">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="flex items-start gap-3 rounded-2xl border border-[#ece7de] bg-[#faf8f4] p-3.5">
-                        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                  <div className="p-5 space-y-4">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="flex items-start gap-2.5 rounded-xl bg-[#faf8f4] border border-[#eee8df] p-3.5">
+                        <CalendarDays className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
                         <div>
-                          <div className="text-sm font-semibold text-zinc-950">
+                          <div className="text-xs font-semibold text-zinc-950">
                             {order.slotDay}, {order.slotTime}
                           </div>
-                          <div className="text-xs text-zinc-500">
+                          <div className="text-[11px] text-zinc-500">
                             Confirmed arrival window
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-start gap-3 rounded-2xl border border-[#ece7de] bg-[#faf8f4] p-3.5">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
-                        <div>
-                          <div className="text-sm font-semibold text-zinc-950">
+                      <div className="flex items-start gap-2.5 rounded-xl bg-[#faf8f4] border border-[#eee8df] p-3.5">
+                        <MapPin className="h-4 w-4 text-zinc-700 mt-0.5 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-zinc-950">
                             {order.city}
                           </div>
-                          <div className="text-xs text-zinc-500">
+                          <div className="text-[11px] text-zinc-500 truncate">
                             {order.address}
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="space-y-2 border-t border-[#ece7de] pt-4">
+                    <div className="divide-y divide-[#eee8df] border-y border-[#eee8df]">
                       {order.items.map((item) => (
                         <div
                           key={item.uid}
-                          className="flex items-center justify-between gap-4 text-sm"
+                          className="py-3 flex justify-between gap-3 text-sm"
                         >
                           <div>
                             <span className="font-semibold text-zinc-950">
                               {item.quantity}× {item.title}
-                            </span>
-                            <span className="ml-1.5 text-xs text-zinc-500">
+                            </span>{" "}
+                            <span className="text-xs text-zinc-500">
                               ({item.variantLabel})
                             </span>
                           </div>
-                          <span className="font-semibold tabular-nums text-zinc-950">
+                          <span className="font-semibold tabular-nums">
                             {formatINR(item.unitPrice * item.quantity)}
                           </span>
                         </div>
                       ))}
-                      <div className="flex justify-between border-t border-[#ece7de] pt-3 text-sm font-semibold text-zinc-950">
+                      <div className="py-3 flex justify-between text-sm font-semibold text-zinc-950">
                         <span>Total Paid (incl. GST)</span>
                         <span className="tabular-nums">
                           {formatINR(order.totalPaid)}
@@ -217,25 +215,16 @@ export default function BookingsPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <div className="flex flex-wrap gap-2.5">
                       <button
                         type="button"
-                        onClick={() => {
-                          if (isRescheduling) {
-                            setRescheduleOpenId(null);
-                          } else {
-                            setDraftISO(getTodayISO());
-                            setDraftDay(order.slotDay);
-                            setDraftTime(order.slotTime);
-                            setRescheduleOpenId(order.orderId);
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#dcd6ca] bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-950"
+                        onClick={() =>
+                          setRescheduleOpenId(rescheduleOpen ? null : order.orderId)
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6e2da] px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:border-zinc-950"
                       >
-                        <RefreshCw className="h-3.5 w-3.5" />
-                        {isRescheduling ? "Close Reschedule" : "Reschedule Slot"}
+                        <RefreshCw className="h-3.5 w-3.5" /> Reschedule Slot
                       </button>
-
                       <button
                         type="button"
                         onClick={() => {
@@ -243,78 +232,41 @@ export default function BookingsPage() {
                             ...prev,
                             [order.orderId]: true,
                           }));
-                          showToast(
-                            `Free warranty re-visit queued for ${order.orderId}`
-                          );
+                          showToast("30-day warranty re-visit request logged");
                         }}
                         disabled={claimed}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors",
+                          "inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold",
                           claimed
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-[#dcd6ca] bg-white text-zinc-800 hover:border-zinc-950"
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                            : "border-[#e6e2da] text-zinc-800 hover:border-zinc-950"
                         )}
                       >
                         <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                         {claimed
-                          ? "Warranty Re-visit Queued ✓"
+                          ? "Warranty Re-visit Requested"
                           : "Claim 30-Day Re-visit"}
                       </button>
                     </div>
 
-                    {isRescheduling && (
-                      <div className="space-y-4 rounded-2xl border border-[#e6e2da] bg-[#faf8f4] p-4 sm:p-5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="mr-1 text-xs font-medium text-zinc-500">
-                            Quick slots:
-                          </span>
-                          {RESCHEDULE_OPTIONS.map((opt) => (
-                            <button
-                              key={`${opt.day}-${opt.time}`}
-                              type="button"
-                              onClick={() => {
-                                rescheduleOrder(
-                                  order.orderId,
-                                  opt.day,
-                                  opt.time
-                                );
-                                setRescheduleOpenId(null);
-                              }}
-                              className="rounded-full border border-[#dcd6ca] bg-white px-3 py-1 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-950"
-                            >
-                              {opt.day}, {opt.time}
-                            </button>
-                          ))}
-                        </div>
-
-                        <div className="space-y-3 border-t border-[#e6e2da] pt-3">
-                          <SchedulePicker
-                            compact
-                            controlledDateISO={draftISO}
-                            controlledTime={draftTime}
-                            onControlledChange={(iso, friendlyDay, time) => {
-                              setDraftISO(iso);
-                              setDraftDay(friendlyDay);
-                              setDraftTime(time);
+                    {rescheduleOpen && (
+                      <div className="flex flex-wrap gap-2 rounded-xl bg-[#faf8f4] border border-[#eee8df] p-3">
+                        {RESCHEDULE_OPTIONS.map((opt) => (
+                          <button
+                            key={`${opt.day}-${opt.time}`}
+                            type="button"
+                            onClick={() => {
+                              rescheduleOrder(order.orderId, opt.day, opt.time);
+                              setRescheduleOpenId(null);
+                              showToast(
+                                `Rescheduled to ${opt.day}, ${opt.time}`
+                              );
                             }}
-                          />
-                          <div className="flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                rescheduleOrder(
-                                  order.orderId,
-                                  draftDay,
-                                  draftTime
-                                );
-                                setRescheduleOpenId(null);
-                              }}
-                              className="rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
-                            >
-                              Confirm New Slot ({draftDay}, {draftTime})
-                            </button>
-                          </div>
-                        </div>
+                            className="rounded-lg border border-[#e6e2da] bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-950 hover:text-white"
+                          >
+                            {opt.day}, {opt.time}
+                          </button>
+                        ))}
                       </div>
                     )}
                   </div>

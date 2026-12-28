@@ -1,32 +1,30 @@
-import type { Metadata } from "next";
 import { EditorialPage } from "@/components/editorial-page";
-
-export const metadata: Metadata = {
-  title: "About Us & Service Standards — Urban Company",
-};
 
 export default function AboutPage() {
   return (
     <EditorialPage
-      eyebrow="Company"
-      title="Precision home services, built on clear standards."
-      summary="We connect households across India with background-verified specialists and engineered smart home hardware at fixed, transparent rates."
+      eyebrow="About Urban Company"
+      title="Home services, delivered with care."
+      summary="We connect households across India with background-verified specialists for salon rituals, deep cleaning, appliance repair, InstaHelp, and Native smart hardware — backed by fixed upfront pricing."
       sections={[
         {
-          heading: "Who we are",
-          body: "From salon rituals and machine-assisted deep cleaning to inverter AC servicing and Native hardware installation, every visit is standardized around predictable arrival windows, sealed consumables, and upfront rate cards.",
+          heading: "Why we built a standardized platform",
+          body: "Booking help at home used to mean guessing prices, waiting without updates, and inconsistent workmanship. Urban Company replaces that uncertainty with trained specialists, clear checklists, and fixed rate cards.",
         },
         {
           id: "standards",
-          heading: "Service standards",
-          body: "Every professional completes multi-stage skill certification and police background verification before joining the platform.",
+          heading: "Service Standards & Safety Protocol",
+          body: "Every visit follows a documented quality checklist before the specialist leaves your doorstep.",
           bullets: [
-            "4-digit start-job OTP so work begins only with your confirmation.",
-            "30-day unconditional repair warranty (and up to 180–730 days on Native hardware).",
-            "₹10,000 damage cover and standardized field kits for every visit.",
+            "Identity, address, and background verification for every professional",
+            "Sealed single-use monodose kits for salon and dermal treatments",
+            "Written rate cards shared before replacing any spare part",
+            "Start-Job OTP check and 30-day warranty re-visit cover",
           ],
         },
       ]}
+      ctaHref="/services"
+      ctaLabel="Explore all services"
     />
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { SERVICES } from "@/data/catalog";
 import { useBooking } from "@/context/booking-context";
 import TuckPileFooter, {
   type TuckColumn,
@@ -42,29 +43,30 @@ const FOOTER_COLUMNS: TuckColumn[] = [
   {
     title: "Company",
     links: [
-      { label: "Home", href: "/" },
       { label: "About us", href: "/about" },
-      { label: "Service standards", href: "/about#standards" },
+      { label: "Investor relations", href: "/investor-relations" },
       { label: "Terms & conditions", href: "/terms" },
       { label: "Privacy policy", href: "/privacy" },
+      { label: "Anti-discrimination policy", href: "/anti-discrimination" },
       { label: "Careers", href: "/careers" },
     ],
   },
   {
     title: "For customers",
     links: [
-      { label: "All services", href: "/services", badge: "49" },
-      { label: "UC reviews", href: "/#reviews-stage" },
-      { label: "My bookings", href: "/bookings" },
-      { label: "Contact desk", href: "/contact" },
-      { label: "Helpline 1800-123-4567", href: "tel:18001234567" },
+      { label: "UC reviews", href: "/reviews" },
+      { label: "Categories near you", href: "/categories" },
+      { label: "All services", href: "/services", badge: String(SERVICES.length) },
+      { label: "InstaHelp (15 min)", href: "/instahelp" },
+      { label: "Native hardware", href: "/native" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
   {
-    title: "Professionals & App",
+    title: "For professionals",
     links: [
-      { label: "Register as a pro", href: "/careers#apply" },
-      { label: "Partner standards", href: "/careers#standards" },
+      { label: "Register as a professional", href: "/partner" },
+      { label: "My bookings", href: "/bookings" },
       {
         label: "App Store",
         href: "https://apps.apple.com/in/app/urban-company-formerly-urbanclap/id1032480595",
@@ -95,7 +97,7 @@ export function Footer() {
     <TuckPileFooter
       brandName="Urban Company"
       headline={["Precision care,", "at your doorstep."]}
-      intro="From clinical salon rituals and deep home cleaning to inverter AC servicing and Native smart hardware. Every visit is backed by fixed upfront rates, background-verified specialists, and a 30-day warranty. Helpline open daily 7 AM to 10 PM."
+      intro="From clinical salon rituals, laser hair reduction, and InstaHelp to inverter AC servicing and Native smart hardware. Every visit is backed by fixed upfront rates, background-verified specialists, and a 30-day warranty. Helpline open daily 7 AM to 10 PM."
       photos={FOOTER_PHOTOS}
       note={[
         "UC Helpline",
